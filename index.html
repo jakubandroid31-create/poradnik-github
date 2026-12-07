@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompendium o GitHubie</title>
+<meta name="claude:search" content="Polskojęzyczna encyklopedia-poradnik o Git i GitHub, od założenia konta po pracę zespołową, Pull Requesty, dobre praktyki, słowniczek i oszczędzanie zasobów w planach Free i płatnych. Czyta się ją jak artykuł Wikipedii w ciemnej kolorystyce GitHuba, a spis treści ma postać grafu commitów. Zawiera wyszukiwarkę, filtr słowniczka, kopiowanie poleceń i instrukcje wykonania zrzutów ekranu.">
+<meta name="author" content="Jakub B.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference: calm, dense, trustworthy, like a well-kept encyclopedia
+   IDEA the guide is a repository: chapters are commits on main, each with its own branch, read as a wiki article at night
+   PICTURE a wide commit graph across the first screen; every merge is a chapter you can click
+   COLOUR GitHub night #0d1117 ground, ink #e6edf3, branch hues (green main, blue, violet, orange, red, yellow, cyan)
+   TYPE Source Serif 4 for encyclopedic headings + Mona Sans for text + JetBrains Mono for code
+   LAYOUT laptop: title band, graph full width, then sidebar graph-TOC | article with infobox; phone: title, graph scroller, chapter chips, article */
+:root{color-scheme:dark;--bg:#0d1117;--bg2:#010409;--sf:#151b23;--sf2:#1c232c;--ln:#30363d;--ln2:#3d444d;--ink:#e6edf3;--mut:#9198a1;--lk:#4493f8;--gr:#3fb950;--yl:#d29922;--rd:#f85149;--vi:#ab7df8;--serif:"Source Serif 4",Georgia,serif;--sans:"Mona Sans",Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);overflow-x:clip}
+a{color:var(--lk);text-decoration:none}a:hover{text-decoration:underline}
+code{font:.86em var(--mono);background:var(--sf2);border:1px solid var(--ln);border-radius:5px;padding:.08em .35em;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:20px;padding:10px max(3vw,16px);background:color-mix(in srgb,var(--bg2) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;font-size:16px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand small{font-weight:500;color:var(--mut);font-size:13px}
+.srch{position:relative;flex:1;max-width:520px;margin-left:auto}
+.srch input{width:100%;height:40px;font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--ln2);border-radius:8px;padding:0 12px 0 36px}
+.srch input:focus{outline:2px solid var(--lk);outline-offset:-1px;border-color:transparent}
+.srch svg{position:absolute;left:11px;top:12px}
+.res{position:absolute;left:0;right:0;top:46px;background:var(--sf);border:1px solid var(--ln2);border-radius:10px;max-height:60vh;overflow:auto;box-shadow:0 12px 32px #0008;display:none}
+.res.on{display:block}
+.res a{display:block;padding:10px 14px;border-bottom:1px solid var(--ln);color:var(--ink)}
+.res a:hover,.res a:focus{background:var(--sf2);text-decoration:none;outline:none}
+.res b{display:block;font-weight:600;font-size:15px}
+.res span{display:block;color:var(--mut);font-size:13px;line-height:1.45}
+.res mark{background:#d2992240;color:var(--ink);border-radius:3px}
+.res .none{padding:14px;color:var(--mut);font-size:14px}
+.pdf{flex:none;font-size:14px;font-weight:600;color:var(--ink);background:#238636;border:1px solid #2ea043;border-radius:8px;padding:8px 14px;white-space:nowrap}
+.pdf:hover{background:#2ea043;text-decoration:none}
+.who{font-size:13px;color:var(--mut);white-space:nowrap}
+.who b{color:var(--ink);font-weight:600}
+@media(max-width:760px){.who{display:none}.brand small{display:none}}
+@media(max-width:520px){.brand span{display:none}.top{gap:12px}}
+</style>
+<header class="top">
+  <a class="brand" href="#poczatek" aria-label="Kompendium o GitHubie – początek">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 3v20M7 9c0 5 12 3 12 9" fill="none" stroke="#3fb950" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="4.5" r="3" fill="#3fb950"/><circle cx="7" cy="21.5" r="3" fill="#3fb950"/><circle cx="19" cy="19" r="3" fill="#ab7df8"/></svg>
+    <span>Kompendium o GitHubie <small>niezależny poradnik</small></span>
+  </a>
+  <div class="srch">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="#9198a1" stroke-width="1.6"/><path d="M11 11l3.5 3.5" stroke="#9198a1" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <input id="q" type="search" placeholder="Szukaj w kompendium, np. konflikt, token, Actions" autocomplete="off" aria-label="Szukaj w kompendium">
+    <div class="res" id="res" role="listbox"></div>
+  </div>
+  <a class="pdf" href="Poradnik_GitHub.pdf" download>Pobierz PDF</a>
+  <div class="who">Pomysłodawca i współautor: <b>Jakub B.</b></div>
+</header>
+
+<style>
+.hero{padding:clamp(28px,4vw,52px) max(3vw,16px) 0;max-width:1440px;margin:0 auto}
+.hero h1{font:600 clamp(34px,4.4vw,52px)/1.05 var(--serif);letter-spacing:-.015em;margin:0 0 12px;text-wrap:balance;max-width:20ch}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:1px solid var(--ln);padding-bottom:18px}
+.lead p{margin:0;color:var(--mut);font-size:17px;max-width:64ch}
+.lead p b{color:var(--ink);font-weight:600}
+.nums{display:flex;gap:28px}
+.nums div{font-size:13px;color:var(--mut);line-height:1.3}
+.nums strong{display:block;font:600 30px/1 var(--serif);color:var(--ink)}
+.gw{overflow-x:auto;margin:0 calc(-1*max(3vw,16px));padding:0 max(3vw,16px)}
+.graph{position:relative;height:300px;min-width:820px}
+.graph svg{position:absolute;inset:0;width:100%;height:100%}
+.graph text{font-family:var(--sans)}
+.graph .n{cursor:pointer}
+.graph .n:focus{outline:none}
+.graph .n:focus circle.o,.graph .n:hover circle.o{stroke-width:3;stroke:var(--ink)}
+.graph .act circle.o{stroke:var(--ink);stroke-width:3}
+.chips{display:none;gap:8px;overflow-x:auto;padding:4px max(3vw,16px) 14px;scrollbar-width:none}
+.chips a{flex:none;font-size:14px;color:var(--ink);border:1px solid var(--ln2);border-left:4px solid var(--c);background:var(--sf);border-radius:8px;padding:8px 12px}
+@media(max-width:900px){.lead{grid-template-columns:1fr}.chips{display:flex}}
+@media(max-width:520px){.nums{gap:18px}.nums strong{font-size:24px}}
+</style>
+<section class="hero" id="poczatek">
+  <h1>GitHub od podstaw do pracy zespołowej</h1>
+  <div class="lead">
+    <p><b>Git</b> zapisuje historię Twojego projektu, a <b>GitHub</b> przenosi ją do sieci i dokłada narzędzia do pracy w zespole. Kompendium prowadzi od założenia konta, przez gałęzie i Pull Requesty, po dobre praktyki i kontrolę kosztów. Omawiane ekrany pokazują prawdziwe zrzuty z numerowanymi adnotacjami; dane osobowe i nazwy repozytoriów są zamazane.</p>
+    <div class="nums"><div><strong>7</strong>rozdziałów</div><div><strong>22</strong>zrzuty ekranu</div><div><strong>67</strong>pojęć</div></div>
+  </div>
+  <div class="gw"><div class="graph" id="graph" aria-label="Spis rozdziałów w postaci grafu commitów"><svg id="gsvg" role="img"></svg></div></div>
+</section>
+<nav class="chips" aria-label="Rozdziały"><a href="#r1" style="--c:#3fb950">1. Git a GitHub</a><a href="#r2" style="--c:#4493f8">2. Konto i interfejs</a><a href="#r3" style="--c:#ab7df8">3. Repozytorium</a><a href="#r4" style="--c:#f0883e">4. Gałęzie i PR</a><a href="#r5" style="--c:#f85149">5. Dobre praktyki</a><a href="#r6" style="--c:#d29922">6. Słowniczek</a><a href="#r7" style="--c:#39c5cf">7. Zasoby i koszty</a></nav>
+
+<style>
+.wrap{display:grid;grid-template-columns:280px minmax(0,1fr);gap:48px;max-width:1440px;margin:0 auto;padding:18px max(3vw,16px) 40px}
+.side{position:sticky;top:78px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:6px 6px 24px 2px;scrollbar-width:thin}
+.side h2{font:600 13px var(--sans);color:var(--mut);margin:0 0 10px 2px}
+.side ul{list-style:none;margin:0;padding:0}
+.side .ch{position:relative;padding:0 0 10px 26px}
+.side .ch::before{content:"";position:absolute;left:6px;top:14px;bottom:-4px;width:2px;background:var(--ln)}
+.side .ch:last-child::before{display:none}
+.side .ch>a{display:block;font-weight:600;font-size:14.5px;color:var(--ink);line-height:1.35;padding:5px 0}
+.side .ch>a::before{content:"";position:absolute;left:0;top:9px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--c)}
+.side .ch.on>a::before{background:var(--c)}
+.side .ch ul{display:none;padding:2px 0 4px}
+.side .ch.on ul{display:block}
+.side .ch ul a{display:block;font-size:13.5px;color:var(--mut);padding:4px 8px;border-radius:6px;line-height:1.35}
+.side .ch ul a:hover{background:var(--sf);color:var(--ink);text-decoration:none}
+.side .ch ul a.on{background:var(--sf2);color:var(--ink);box-shadow:inset 2px 0 0 var(--c)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}.side{display:none}}
+</style>
+
+<style>
+article{max-width:860px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start;margin-bottom:12px}
+.intro p{margin:0 0 14px}
+.legend{display:grid;gap:8px;margin-top:6px}
+.legend div{font-size:14px;padding:8px 12px;border-radius:8px;border:1px solid}
+.lg1{border-color:#d2992266!important;background:#d299220f}.lg2{border-color:#3fb95066!important;background:#3fb9500f}.lg3{border-color:#f8514966!important;background:#f851490f}.lg4{border-color:#4493f866!important;background:#4493f80f}
+.ibox{background:var(--sf);border:1px solid var(--ln2);border-radius:12px;overflow:hidden;font-size:14px}
+.ibox h3{margin:0;padding:12px 16px;font:600 17px var(--serif);background:var(--sf2);border-bottom:1px solid var(--ln)}
+.ibox svg{display:block;width:100%;height:auto;background:var(--bg2);border-bottom:1px solid var(--ln)}
+.ibox dl{margin:0;padding:10px 16px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.ibox dt{color:var(--mut);font-size:12.5px;margin-top:8px}
+.ibox dd{margin:0}
+@media(max-width:1100px){.intro{grid-template-columns:minmax(0,1fr)}.ibox{max-width:420px}}
+</style>
+
+<div class="wrap">
+  <aside class="side" aria-label="Spis treści"><h2>Spis treści · git log</h2><ul id="nav"><li class="ch" style="--c:#3fb950"><a href="#r1" data-id="r1">1. Wprowadzenie: Git a GitHub</a><ul><li><a href="#s1" data-id="s1">1.1. Najprościej, jak się da</a></li><li><a href="#s2" data-id="s2">1.2. Porównanie w tabeli</a></li><li><a href="#s3" data-id="s3">1.3. Rozproszony model pracy</a></li><li><a href="#s4" data-id="s4">1.4. Trzy stany pliku w Gicie</a></li><li><a href="#s5" data-id="s5">1.5. Instalacja i pierwsza konfiguracja Gita</a></li></ul></li><li class="ch" style="--c:#4493f8"><a href="#r2" data-id="r2">2. Pierwsze kroki i nawigacja po interfejsie</a><ul><li><a href="#s6" data-id="s6">2.1. Zakładanie konta</a></li><li><a href="#s7" data-id="s7">2.2. Główny ekran po zalogowaniu (Dashboard)</a></li><li><a href="#s8" data-id="s8">2.3. Pasek nawigacji – tabela orientacyjna</a></li><li><a href="#s9" data-id="s9">2.4. Ustawienia konta – mapa</a></li><li><a href="#s10" data-id="s10">2.5. Bezpieczeństwo: uwierzytelnianie dwuskładnikowe (2FA)</a></li><li><a href="#s11" data-id="s11">2.6. Jak Git „loguje się” do GitHuba: HTTPS + token czy SSH?</a></li></ul></li><li class="ch" style="--c:#ab7df8"><a href="#r3" data-id="r3">3. Podstawowe pojęcia i widok repozytorium</a><ul><li><a href="#s12" data-id="s12">3.1. Czym jest repozytorium?</a></li><li><a href="#s13" data-id="s13">3.2. Tworzenie nowego repozytorium</a></li><li><a href="#s14" data-id="s14">3.3. Anatomia strony repozytorium</a></li><li><a href="#s15" data-id="s15">3.4. README.md – wizytówka projektu</a></li><li><a href="#s16" data-id="s16">3.5. .gitignore – czego Git ma nie śledzić</a></li><li><a href="#s17" data-id="s17">3.6. Clone, Commit, Push, Pull – cykl pracy</a></li></ul></li><li class="ch" style="--c:#f0883e"><a href="#r4" data-id="r4">4. Praca z gałęziami i współpraca (Workflow)</a><ul><li><a href="#s18" data-id="s18">4.1. Gałąź (Branch)</a></li><li><a href="#s19" data-id="s19">4.2. Fork – własna kopia cudzego projektu</a></li><li><a href="#s20" data-id="s20">4.3. GitHub Flow – zalecany sposób pracy</a></li><li><a href="#s21" data-id="s21">4.4. Pull Request (PR) – żądanie scalenia zmian</a></li><li><a href="#s22" data-id="s22">4.5. Przegląd kodu (Code Review)</a></li><li><a href="#s23" data-id="s23">4.6. Konflikty scalania (Merge conflicts)</a></li><li><a href="#s24" data-id="s24">4.7. Issues – zgłoszenia i planowanie</a></li></ul></li><li class="ch" style="--c:#f85149"><a href="#r5" data-id="r5">5. Dobre praktyki i najczęstsze błędy</a><ul><li><a href="#s25" data-id="s25">5.1. Jak pisać dobre opisy commitów</a></li><li><a href="#s26" data-id="s26">5.2. Czego NIGDY nie wrzucać do repozytorium</a></li><li><a href="#s27" data-id="s27">5.3. Najczęstsze błędy początkujących – ściągawka</a></li><li><a href="#s28" data-id="s28">5.4. Dobre praktyki zespołowe – lista kontrolna</a></li></ul></li><li class="ch" style="--c:#d29922"><a href="#r6" data-id="r6">6. Słowniczek pojęć</a><ul></ul></li><li class="ch" style="--c:#39c5cf"><a href="#r7" data-id="r7">7. Oszczędzanie zasobów w planach Free i płatnych</a><ul><li><a href="#s29" data-id="s29">7.1. Co jest w cenie – zestawienie (konta i organizacje)</a></li><li><a href="#s30" data-id="s30">7.2. Kontrola wydatków – budżety i raporty</a></li><li><a href="#s31" data-id="s31">7.3. GitHub Actions – jak zużywać mniej minut</a></li><li><a href="#s32" data-id="s32">7.4. Codespaces – nie płać za bezczynność</a></li><li><a href="#s33" data-id="s33">7.5. Magazyn: Packages, LFS i rozmiar repozytorium</a></li><li><a href="#s34" data-id="s34">7.6. Copilot – rozsądne korzystanie z limitu</a></li><li><a href="#s35" data-id="s35">7.7. Praktyki dla planów płatnych (Team, Enterprise)</a></li></ul></li></ul></aside>
+  <article id="art">
+    <div class="intro">
+      <div>
+        <p>To kompendium powstało jako praktyczny podręcznik dla osób, które zaczynają z GitHubem albo chcą uporządkować wiedzę przed pracą w zespole. Opiera się na oficjalnej dokumentacji <a href="https://docs.github.com">GitHub Docs</a>, polskim wydaniu podręcznika <a href="https://git-scm.com/book/pl/v2">Pro Git</a>, ścieżce <a href="https://learn.microsoft.com/pl-pl/training/paths/github-foundations/">GitHub Foundations</a> na Microsoft Learn oraz przewodniku <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">Just Join IT</a>. Treść sprawdzili niezależni recenzenci pod kątem interfejsu, poleceń Gita oraz faktów i linków.</p>
+        <p>GitHub nie ma polskiej wersji interfejsu, dlatego przy polskich nazwach w nawiasie podajemy oryginalne etykiety przycisków i zakładek, np. „żądanie scalenia (<i>Pull Request</i>)”.</p>
+        <div class="legend">
+          <div class="lg1"><b>Zrzut ekranu</b>: prawdziwy widok GitHuba z numerowanymi adnotacjami <b class="pin">1</b>, adresem widoku i mapą układu</div>
+          <div class="lg2"><b>Wskazówka</b>: dobra praktyka</div>
+          <div class="lg3"><b>Uwaga</b>: typowy błąd początkujących</div>
+          <div class="lg4"><b>Notka</b>: kontekst i zastrzeżenia</div>
+        </div>
+      </div>
+      <aside class="ibox" aria-label="Informacje o poradniku">
+        <h3>Kompendium o GitHubie</h3>
+        <svg viewBox="0 0 300 120" aria-hidden="true"><path d="M20 70H280" stroke="#3fb950" stroke-width="3"/><path d="M60 70C60 40 100 40 110 40H150C170 40 180 70 190 70" fill="none" stroke="#ab7df8" stroke-width="3"/><path d="M130 70C130 98 160 98 175 98H210C225 98 235 70 245 70" fill="none" stroke="#4493f8" stroke-width="3"/><g stroke="#010409" stroke-width="3"><circle cx="20" cy="70" r="7" fill="#3fb950"/><circle cx="60" cy="70" r="7" fill="#3fb950"/><circle cx="110" cy="40" r="7" fill="#ab7df8"/><circle cx="150" cy="40" r="7" fill="#ab7df8"/><circle cx="190" cy="70" r="9" fill="#3fb950"/><circle cx="175" cy="98" r="7" fill="#4493f8"/><circle cx="245" cy="70" r="9" fill="#3fb950"/><circle cx="280" cy="70" r="7" fill="#3fb950"/></g></svg>
+        <dl>
+          <dt>Pomysłodawca i współautor</dt><dd><b>Jakub B.</b></dd>
+          <dt>Język</dt><dd>polski</dd>
+          <dt>Stan wiedzy</dt><dd>grudzień 2026</dd>
+          <dt>Zakres</dt><dd>Git, GitHub, współpraca, bezpieczeństwo, koszty</dd>
+          <dt>Poziom</dt><dd>od początkującego do pracy zespołowej</dd>
+          <dt>Źródła</dt><dd>GitHub Docs, Pro Git, Microsoft Learn, Just Join IT</dd>
+          <dt>Status</dt><dd>niezależny, nieoficjalny; nie jest publikacją GitHub, Inc.</dd><dt>Zrzuty ekranu</dt><dd>22, z 7 grudnia 2026, źródło: github.com, dane zamazane</dd><dt>Wersja PDF</dt><dd><a href="Poradnik_GitHub.pdf" download>Pobierz poradnik (PDF, 62 strony)</a></dd>
+        </dl>
+      </aside>
+    </div>
+
+<style>
+.chapter{border-top:1px solid var(--ln);padding-top:36px;margin-top:40px}
+.commit{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;color:var(--mut)}
+.commit .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent)}
+.commit code{background:none;border:0;padding:0;color:var(--c);font-size:13px}
+.chapter h1{font:600 clamp(30px,3.4vw,40px)/1.08 var(--serif);letter-spacing:-.01em;margin:0 0 22px;text-wrap:balance}
+.chapter h2{font:600 26px/1.2 var(--serif);margin:40px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--ln)}
+.chapter h3{font:650 18px/1.3 var(--sans);margin:28px 0 8px}
+.chapter p,.chapter li{max-width:72ch}
+.chapter ul,.chapter ol{padding-left:24px}
+.chapter li{margin-bottom:4px}
+.chapter strong{font-weight:650}
+.tw{overflow-x:auto;margin:14px 0 22px;border:1px solid var(--ln);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.5}
+th{text-align:left;background:var(--sf2);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+td{padding:9px 12px;border-top:1px solid var(--ln);vertical-align:top}
+tbody tr:hover td{background:#ffffff05}
+td code{white-space:nowrap}
+.code{position:relative;margin:14px 0 20px}
+.code pre{margin:0;background:var(--bg2);border:1px solid var(--ln);border-radius:10px;padding:16px 18px;overflow-x:auto;font:13.5px/1.6 var(--mono)}
+.code pre code{background:none;border:0;padding:0;font-size:inherit;overflow-wrap:normal}
+.cp{position:absolute;top:8px;right:8px;font:500 13px var(--sans);color:var(--mut);background:var(--sf2);border:1px solid var(--ln2);border-radius:6px;padding:6px 10px;min-height:32px;cursor:pointer}
+.cp:hover,.cp:focus-visible{color:var(--ink);border-color:var(--mut)}
+.tip,.warn,.note,.analogy{border:1px solid;border-radius:10px;padding:12px 16px;margin:16px 0 22px;font-size:15.5px}
+.tip>:last-child,.warn>:last-child,.note>:last-child,.analogy>:last-child{margin-bottom:0}
+.tip{background:#3fb95012;border-color:#3fb95055}.tip strong:first-child{color:#56d364}
+.warn{background:#f8514912;border-color:#f8514955}.warn strong:first-child{color:#ff7b72}
+.note{background:#4493f812;border-color:#4493f855}.note strong:first-child{color:#79c0ff}
+.analogy{background:#ab7df812;border-color:#ab7df855}.analogy strong:first-child{color:#d2a8ff}
+.pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--yl);color:#0d1117;font:700 12px var(--sans);vertical-align:1px;margin-right:2px}
+.shot{margin:22px 0 28px;border:1.5px dashed #d2992299;border-radius:12px;background:repeating-linear-gradient(135deg,#d2992208 0 10px,transparent 10px 20px),var(--bg);overflow:hidden}
+.shot .bar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:#d299221a;border-bottom:1px dashed #d2992299;font-size:13px}
+.shot .cam{width:18px;height:14px;border:2px solid var(--yl);border-radius:3px;position:relative;flex:none}
+.shot .cam::after{content:"";position:absolute;left:3px;top:1px;width:6px;height:6px;border:2px solid var(--yl);border-radius:50%}
+.shot .lbl{color:var(--yl);font-weight:650;white-space:nowrap}
+.shot.has{border-style:solid;border-color:var(--ln2);background:var(--sf)}
+.shot.has .bar{background:var(--sf2);border-bottom:1px solid var(--ln)}
+.shot.has .lbl{color:var(--ink)}
+.shot.has .cam,.shot.has .cam::after{border-color:var(--mut)}
+.shot .url{margin-left:auto;font:12.5px var(--mono);color:var(--mut);background:var(--bg2);border:1px solid var(--ln);border-radius:20px;padding:2px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.shot figcaption{padding:14px 18px 0;font:600 19px/1.3 var(--serif)}
+.shot .sb{padding:6px 18px 12px;font-size:15px}
+.shot .shot-pic{margin:12px 0 6px}
+.shot .shot-pic img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--ln2);background:#fff}
+.shot .shot-note{display:block;font-size:13px;color:var(--mut);margin-top:6px}
+.shot .sb p{margin:10px 0 4px}
+.shot .sb ul{margin:4px 0 8px;padding-left:20px}
+.shot .sb li{margin-bottom:5px}
+.sources{margin-top:34px;padding:16px 18px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);font-size:14px}
+.sources p{margin:0 0 6px;color:var(--mut)}
+.sources strong{color:var(--ink)}
+.sources ul{margin:0;padding-left:18px}
+.sources li{max-width:none;margin-bottom:5px}
+.sources a{overflow-wrap:anywhere}
+#gq{width:100%;max-width:420px;height:44px;font:16px var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--ln2);border-radius:8px;padding:0 12px;margin:8px 0 4px}
+#gq:focus{outline:2px solid var(--lk);outline-offset:-1px}
+.glossary td:first-child{white-space:nowrap}
+@media(max-width:600px){.shot .url{display:none}table{font-size:13.5px}th,td{padding:7px 8px}.chapter h2{font-size:22px}.glossary td:first-child{white-space:normal}}
+</style>
+<section class="chapter" id="r1" style="--c:#3fb950"><div class="commit"><span class="dot"></span><code>init</code></div>
+<h1>1. Wprowadzenie: Git a GitHub</h1>
+<h2 id="s1">1.1. Najprościej, jak się da</h2>
+<p>Wyobraź sobie, że piszesz pracę dyplomową. Zapisujesz kolejne wersje: <code>praca_v1.docx</code>, <code>praca_v2_poprawki.docx</code>, <code>praca_FINAL_naprawde.docx</code>. Po tygodniu nie wiesz, co się zmieniło między wersjami, a gdy promotor odsyła uwagi do starej wersji, zaczyna się chaos.</p>
+<p><strong>Git</strong> rozwiązuje dokładnie ten problem dla kodu i innych plików projektu (najlepiej radzi sobie z plikami tekstowymi; binarne też wersjonuje, ale nie pokaże czytelnie, co się w nich zmieniło). To <strong>system kontroli wersji</strong> (<em>version control system</em>), który działa na Twoim komputerze i zapamiętuje każdą zatwierdzoną zmianę: kto ją zrobił, kiedy i dlaczego. Możesz w dowolnej chwili wrócić do wcześniejszego stanu, porównać wersje albo równolegle rozwijać kilka pomysłów.</p>
+<p><strong>GitHub</strong> to <strong>serwis internetowy</strong>, który przechowuje repozytoria Gita „w chmurze” i dokłada do nich narzędzia do pracy zespołowej: zgłoszenia (Issues), żądania scalenia zmian (Pull Requests), przeglądy kodu (Code Review), automatyzację (Actions), wiki, tablice projektowe i wiele innych.</p>
+<div class="analogy">
+<p><strong>Analogia:</strong> Git to aparat fotograficzny, który robi „zdjęcia” Twojego projektu. GitHub to wspólny album w internecie, do którego cały zespół wrzuca zdjęcia, komentuje je i decyduje, które trafią do wersji ostatecznej.</p>
+</div>
+<h2 id="s2">1.2. Porównanie w tabeli</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Cecha</th>
+<th>Git</th>
+<th>GitHub</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Czym jest</td>
+<td>Program (narzędzie wiersza poleceń)</td>
+<td>Serwis WWW / platforma</td>
+</tr>
+<tr>
+<td>Gdzie działa</td>
+<td>Lokalnie, na Twoim komputerze</td>
+<td>W chmurze (github.com)</td>
+</tr>
+<tr>
+<td>Czy wymaga internetu</td>
+<td>Nie (poza wysyłaniem/pobieraniem zmian)</td>
+<td>Tak</td>
+</tr>
+<tr>
+<td>Twórca</td>
+<td>Linus Torvalds (2005), projekt open source</td>
+<td>Firma GitHub, Inc. (od 2018 r. część Microsoft)</td>
+</tr>
+<tr>
+<td>Główne zadanie</td>
+<td>Śledzenie historii zmian</td>
+<td>Hosting repozytoriów + współpraca</td>
+</tr>
+<tr>
+<td>Alternatywy</td>
+<td>Mercurial, SVN (inne systemy wersji)</td>
+<td>GitLab, Bitbucket, Gitea</td>
+</tr>
+</tbody>
+</table></div>
+<p>Najważniejsza konsekwencja: <strong>możesz używać Gita bez GitHuba, ale GitHub bez Gita nie ma sensu.</strong> GitHub jest „nadbudówką” nad Gitem.</p>
+<h2 id="s3">1.3. Rozproszony model pracy</h2>
+<p>Git jest <strong>rozproszony</strong> (<em>distributed</em>). Każdy, kto sklonuje repozytorium, ma u siebie <strong>pełną kopię całej historii projektu</strong>, a nie tylko najnowsze pliki. Dlatego:</p>
+<ul>
+<li>(wyjątkiem jest tzw. płytki klon <code>git clone --depth 1</code>, który pobiera tylko część historii),</li>
+<li>możesz pracować offline i zatwierdzać zmiany (commit) w pociągu czy samolocie,</li>
+<li>awaria serwera nie oznacza utraty historii – każda kopia jest kompletną kopią zapasową,</li>
+<li>synchronizacja z GitHubem odbywa się świadomie, poleceniami <code>git push</code> (wyślij) i <code>git pull</code> (pobierz).</li>
+</ul>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-text"> Twój komputer                                   GitHub
+ ┌──────────────────────────────┐
+ │ katalog roboczy (pliki)      │
+ │      │ git add               │
+ │      ▼                       │
+ │ poczekalnia (staging area)   │
+ │      │ git commit            │       git push      ┌──────────────────────┐
+ │      ▼                       │ ──────────────────▶ │ zdalne repozytorium  │
+ │ lokalne repozytorium (.git)  │ ◀────────────────── │ &quot;origin&quot;             │
+ │  (pull aktualizuje też pliki │   git fetch / pull  │ github.com/ty/repo   │
+ │   w katalogu roboczym)       │                     └──────────────────────┘
+ └──────────────────────────────┘
+</code></pre></div>
+<h2 id="s4">1.4. Trzy stany pliku w Gicie</h2>
+<p>To jedno z najważniejszych pojęć z podręcznika <em>Pro Git</em>. Plik, którego Git jeszcze nie zna, jest <strong>nieśledzony</strong> (<em>untracked</em>). Każdy plik <strong>śledzony</strong> może być:</p>
+<ol>
+<li><strong>Zmodyfikowany</strong> (<em>modified</em>) – zmieniłeś go, ale Git jeszcze go nie „zapamiętał”.</li>
+<li><strong>W poczekalni</strong> (<em>staged</em>) – poleceniem <code>git add</code> dodałeś jego <strong>bieżącą wersję</strong> do następnego commita. Jeśli potem znów go zmienisz, musisz ponownie wykonać <code>git add</code>.</li>
+<li><strong>Zatwierdzony</strong> (<em>committed</em>) – migawka zawartości poczekalni jest trwale zapisana w historii lokalnego repozytorium.</li>
+</ol>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">git status          # sprawdź, w jakim stanie są pliki
+git add index.html  # dodaj bieżącą wersję pliku do poczekalni
+git commit -m &quot;Dodaj stronę główną&quot;   # zatwierdź zmiany
+</code></pre></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Polecenie <code>git status</code> jest Twoim najlepszym przyjacielem. Wpisuj je przed każdym <code>add</code>, <code>commit</code> i <code>push</code> – Git zawsze podpowiada w nim, co możesz zrobić dalej.</p>
+</div>
+<div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> Początkujący często myślą, że <code>git commit</code> wysyła zmiany na GitHuba. <strong>Nie wysyła.</strong> Commit zapisuje zmiany tylko lokalnie. Dopiero <code>git push</code> przesyła je do zdalnego repozytorium.</p>
+</div>
+<h2 id="s5">1.5. Instalacja i pierwsza konfiguracja Gita</h2>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash"># Sprawdź, czy Git jest zainstalowany
+git --version
+
+# Przedstaw się Gitowi (te dane trafią do każdego Twojego commita)
+git config --global user.name &quot;Jan Kowalski&quot;
+git config --global user.email &quot;jan.kowalski@example.com&quot;
+
+# Ustaw nazwę domyślnej gałęzi na &quot;main&quot; (zgodnie z GitHubem; Git 2.28+)
+git config --global init.defaultBranch main
+
+# Określ, co ma robić git pull, gdy historia się rozjedzie
+# (bez tego nowsze wersje Gita przerwą pull z błędem
+#  &quot;Need to specify how to reconcile divergent branches&quot;)
+git config --global pull.rebase false   # false = scalanie (merge), najprostsze na start
+
+# Sprawdź konfigurację
+git config --list
+</code></pre></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> GitHub łączy commity z Twoim kontem <strong>po adresie e-mail</strong>. Jeśli nie chcesz ujawniać prywatnego adresu, użyj adresu typu <code>ID+login@users.noreply.github.com</code>, który znajdziesz w <em>Settings → Emails</em>.</p>
+</div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 1</strong></p>
+<ul>
+<li>GitHub Docs – <em>What is GitHub?</em> (o GitHubie i Gicie): <a href="https://docs.github.com/en/get-started/start-your-journey/about-github-and-git">https://docs.github.com/en/get-started/start-your-journey/about-github-and-git</a></li>
+<li>Pro Git (PL) – 1.1 Wprowadzenie do kontroli wersji: <a href="https://git-scm.com/book/pl/v2/Pierwsze-kroki-Wprowadzenie-do-kontroli-wersji">https://git-scm.com/book/pl/v2/Pierwsze-kroki-Wprowadzenie-do-kontroli-wersji</a></li>
+<li>Pro Git (PL) – 1.3 Podstawy Git: <a href="https://git-scm.com/book/pl/v2/Pierwsze-kroki-Podstawy-Git">https://git-scm.com/book/pl/v2/Pierwsze-kroki-Podstawy-Git</a></li>
+<li>Microsoft Learn (PL) – moduł <em>Wprowadzenie do usługi Git</em>: <a href="https://learn.microsoft.com/pl-pl/training/modules/intro-to-git/">https://learn.microsoft.com/pl-pl/training/modules/intro-to-git/</a></li>
+<li>Just Join IT – <em>Git i GitHub – kompletny przewodnik dla początkujących</em>: <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych</a></li>
+</ul>
+</div>
+</section>
+<section class="chapter" id="r2" style="--c:#4493f8"><div class="commit"><span class="dot"></span><code>feature/konto</code></div>
+<h1>2. Pierwsze kroki i nawigacja po interfejsie</h1>
+<h2 id="s6">2.1. Zakładanie konta</h2>
+<ol>
+<li>Wejdź na <a href="https://github.com/signup">https://github.com/signup</a> albo na stronie logowania <code>github.com/login</code> kliknij <strong>Create an account</strong> (Rys. 2.1a i 2.1b).</li>
+<li>Podaj <strong>adres e-mail</strong>, <strong>hasło</strong> i <strong>nazwę użytkownika</strong> (<em>username</em>). Nazwa będzie częścią adresów wszystkich Twoich repozytoriów (<code>github.com/twoj-login/...</code>), więc wybierz ją rozważnie.</li>
+<li>Rozwiąż weryfikację (zagadkę anty-botową) i potwierdź adres e-mail kodem wysłanym na skrzynkę.</li>
+<li>Wybierz plan <strong>GitHub Free</strong> – w zupełności wystarcza do nauki i większości projektów osobistych (nielimitowane repozytoria publiczne i prywatne; prywatne z nieco ograniczonym zestawem funkcji).</li>
+</ol>
+<p>Zamiast e-maila i hasła możesz też założyć konto przez <strong>Continue with Google</strong> lub <strong>Continue with Apple</strong>.</p>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Nazwa użytkownika to Twoja „wizytówka” w branży – rekruterzy często zaglądają na profil GitHub. Unikaj nazw w rodzaju <code>xXkoder2000Xx</code>. Najbezpieczniej: imię i nazwisko lub ich skrót.</p>
+</div>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/login</span></div><figcaption>Rys. 2.1a – Strona logowania i link do zakładania konta</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-1a.jpg" alt="Zrzut ekranu GitHub – rysunek 2.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Zrzut nadesłany przez współautora (motyw ciemny); formularz pusty.</span></p>
+<p><strong>Co uchwycić:</strong> stronę <code>https://github.com/login</code> w oknie prywatnym (bez zalogowania), z pustym formularzem. Link <strong>Create an account</strong> prowadzi do formularza rejestracji <code>https://github.com/signup</code>.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra, środek</em> → logo GitHub i nagłówek <strong>Sign in to GitHub</strong>.</li>
+<li><em>Środek</em> → pola <strong>Username or email address</strong> i <strong>Password</strong> (po prawej link <strong>Forgot password?</strong>), zielony przycisk <strong>Sign in</strong>.</li>
+<li><em>Pod separatorem „or”</em> → przyciski <strong>Continue with Google</strong> i <strong>Continue with Apple</strong>.</li>
+<li><em>Dół formularza</em> → <strong>New to GitHub? Create an account</strong> oraz <strong>Sign in with a passkey</strong>.</li>
+<li><em>Stopka</em> → Terms, Privacy, Docs, Contact GitHub Support, Manage cookies.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Username or email address – login lub adres e-mail</li><li><b class="pin">2</b> Password – hasło (link Forgot password? służy do jego odzyskania)</li><li><b class="pin">3</b> Sign in – zielony przycisk logowania</li><li><b class="pin">4</b> Continue with Google / Continue with Apple – logowanie i zakładanie konta przez konto Google lub Apple</li><li><b class="pin">5</b> Create an account – przejście do formularza rejestracji (github.com/signup, Rys. 2.1b)</li><li><b class="pin">6</b> Sign in with a passkey – logowanie kluczem dostępu, bez hasła</li></ul>
+</div></figure><figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/signup</span></div><figcaption>Rys. 2.1b – Formularz rejestracji</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-1b.jpg" alt="Zrzut ekranu GitHub – rysunek 2.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Zrzut nadesłany przez współautora; formularz pusty, wybrany kraj zamazany. Po lewej panel powitalny z ilustracjami GitHub.</span></p>
+<p><strong>Co uchwycić:</strong> stronę <code>https://github.com/signup</code> w oknie prywatnym (bez zalogowania), z pustym formularzem.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa część ekranu</em> → panel powitalny <strong>Create your free account</strong> z listą funkcji i ilustracjami GitHub.</li>
+<li><em>Prawa część</em> → nagłówek <strong>Sign up for GitHub</strong>, przyciski <strong>Continue with Google</strong> / <strong>Continue with Apple</strong>, pola <strong>Email</strong>, <strong>Password</strong>, <strong>Username</strong>, <strong>Your Country/Region</strong>, pole wyboru <strong>Email preferences</strong>.</li>
+<li><em>Dół formularza</em> → zielony przycisk <strong>Create account</strong> i informacja o zgodzie na Terms of Service.</li>
+<li><em>Prawy górny róg</em> → <strong>Already have an account? Sign in →</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Email – adres e-mail (na niego przyjdzie kod weryfikacyjny)</li><li><b class="pin">2</b> Password – min. 15 znaków albo min. 8 znaków z cyfrą i małą literą</li><li><b class="pin">3</b> Username – Twoja publiczna nazwa, część adresu URL repozytoriów (litery, cyfry i pojedyncze myślniki)</li><li><b class="pin">4</b> Your Country/Region – kraj zamieszkania</li><li><b class="pin">5</b> Create account – zielony przycisk zakładania konta</li><li><b class="pin">6</b> Continue with Google / Continue with Apple – rejestracja przez konto Google lub Apple</li><li><b class="pin">7</b> Sign in – masz już konto? Zaloguj się (Rys. 2.1a)</li></ul>
+</div></figure><h2 id="s7">2.2. Główny ekran po zalogowaniu (Dashboard)</h2>
+<p>Po zalogowaniu trafiasz na <strong>pulpit</strong> (<em>Dashboard</em>, strona <code>https://github.com</code>). To Twoje centrum dowodzenia: skróty do repozytoriów, kanał aktywności osób i projektów, które obserwujesz, oraz polecane treści.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com</span></div><figcaption>Rys. 2.2 – Pulpit (Dashboard)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-2.jpg" alt="Zrzut ekranu GitHub – rysunek 2.2 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Nazwa konta, lista repozytoriów, awatar i miniatura wideo zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> stronę <code>https://github.com</code> po zalogowaniu, w oknie przeglądarki o szerokości min. 1280 px (aby widoczne były wszystkie trzy kolumny).</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewy górny róg</em> → <strong>ikona menu (trzy poziome kreski ☰)</strong> otwierająca panel nawigacyjny; obok <strong>logo Octocat</strong> (powrót na pulpit) i napis <strong>Dashboard</strong>.</li>
+<li><em>Środek górnego paska</em> → <strong>pole wyszukiwania / paleta poleceń</strong> („Type / to search”).</li>
+<li><em>Prawy górny róg</em> (od lewej) → ikona <strong>Copilot</strong>, przycisk <strong>„+” (Create new…)</strong>, ikony <strong>Issues</strong> i <strong>Pull requests</strong>, ikona <strong>powiadomień</strong> (skrzynka/dzwonek), <strong>awatar</strong> użytkownika.</li>
+<li><em>Lewa kolumna</em> → lista <strong>Top repositories</strong> z zielonym przyciskiem <strong>New</strong> oraz polem filtrowania repozytoriów.</li>
+<li><em>Środkowa kolumna</em> → kanał <strong>Home / Feed</strong> (aktywność, rekomendacje, w nowszych wersjach także okno czatu Copilot).</li>
+<li><em>Prawa kolumna</em> → sekcje typu <strong>Latest changes</strong> (nowości GitHuba) i <strong>Explore repositories</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Menu główne ☰ – Home, Issues, Pull requests, Projects, Discussions, Codespaces, Explore, Marketplace</li><li><b class="pin">2</b> Pole wyszukiwania – szukaj repozytoriów, kodu i osób (skrót / lub S)</li><li><b class="pin">3</b> Przycisk „+” – New repository, Import repository, New codespace, New gist, New organization</li><li><b class="pin">4</b> Skrzynka powiadomień – niebieska kropka oznacza nieprzeczytane</li><li><b class="pin">5</b> Awatar (zamazany) – Your profile, Your repositories, Settings, Sign out</li><li><b class="pin">6</b> Top repositories – skróty do Twoich repozytoriów (nowe repo utworzysz przyciskiem „+”)</li></ul>
+</div></figure><div class="note">
+<p><strong>Uwaga:</strong> GitHub regularnie odświeża interfejs. Układ może się nieznacznie różnić od opisu (np. położenie ikon po prawej stronie paska), ale nazwy funkcji pozostają te same. Przed wykonaniem zrzutów porównaj je z aktualnymi ilustracjami w GitHub Docs.</p>
+</div>
+<h2 id="s8">2.3. Pasek nawigacji – tabela orientacyjna</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Gdzie</th>
+<th>Do czego służy</th>
+<th>Skrót / URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Menu ☰</td>
+<td>lewy górny róg</td>
+<td>Główne sekcje serwisu</td>
+<td>–</td>
+</tr>
+<tr>
+<td>Logo Octocat</td>
+<td>lewy górny róg</td>
+<td>Powrót na pulpit</td>
+<td><code>github.com</code></td>
+</tr>
+<tr>
+<td>Wyszukiwarka (<em>Search</em>)</td>
+<td>środek</td>
+<td>Szukanie kodu, repo, osób</td>
+<td>klawisz <code>/</code> lub <code>S</code></td>
+</tr>
+<tr>
+<td>Paleta poleceń (<em>Command palette</em>)*</td>
+<td>środek</td>
+<td>Szybkie przejścia i akcje</td>
+<td><code>Ctrl+K</code> / <code>Cmd+K</code> (lub <code>Ctrl+Alt+K</code> / <code>Cmd+Option+K</code>)</td>
+</tr>
+<tr>
+<td>„+” (<em>Create new</em>)</td>
+<td>prawy górny róg</td>
+<td>Tworzenie repo, gist, organizacji</td>
+<td><code>github.com/new</code></td>
+</tr>
+<tr>
+<td><em>Issues</em></td>
+<td>prawy górny róg</td>
+<td>Twoje zgłoszenia ze wszystkich repo</td>
+<td><code>github.com/issues</code></td>
+</tr>
+<tr>
+<td><em>Pull requests</em></td>
+<td>prawy górny róg</td>
+<td>Twoje PR-y ze wszystkich repo</td>
+<td><code>github.com/pulls</code></td>
+</tr>
+<tr>
+<td>Powiadomienia (<em>Notifications</em>)</td>
+<td>prawy górny róg</td>
+<td>Skrzynka powiadomień</td>
+<td><code>github.com/notifications</code>, skrót <code>G</code> <code>N</code></td>
+</tr>
+<tr>
+<td>Awatar</td>
+<td>prawy górny róg</td>
+<td>Profil, ustawienia, wylogowanie</td>
+<td><code>github.com/settings</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>* Paleta poleceń jest w fazie podglądu (<em>public preview</em>) – włączysz ją w menu awatara → <em>Feature preview</em>. W polach tekstowych <code>Ctrl+K</code> wstawia link Markdown.</p>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Naciśnij <code>?</code> na dowolnej stronie GitHuba, aby wyświetlić listę skrótów klawiszowych dostępnych w danym widoku. Np. w repozytorium klawisz <code>t</code> otwiera szybkie wyszukiwanie plików.</p>
+</div>
+<h2 id="s9">2.4. Ustawienia konta – mapa</h2>
+<p>Do ustawień przejdziesz przez <strong>awatar → Settings</strong> (adres <code>https://github.com/settings/profile</code>).</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/settings/profile</span></div><figcaption>Rys. 2.3 – Ustawienia konta (Settings)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-3.jpg" alt="Zrzut ekranu GitHub – rysunek 2.3 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Nazwa konta i awatar zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/settings/profile</code> – cały ekran z rozwiniętym lewym menu bocznym.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewy górny obszar</em> → awatar i nazwa konta z linkiem <strong>Go to your personal profile</strong>.</li>
+<li><em>Lewa kolumna (menu boczne)</em> → grupy: <strong>Public profile, Account, Appearance, Accessibility, Notifications</strong>; grupa <strong>Access</strong>: <em>Billing and licensing, Emails, Password and authentication, Sessions, SSH and GPG keys, Organizations…</em>; grupa <strong>Code, planning, and automation</strong>: <em>Repositories, Codespaces, Packages, Copilot, Pages…</em>; grupa <strong>Security</strong>: <em>Code security</em>; grupa <strong>Archives</strong>: <em>Security log, Sponsorship log</em>; na samym dole <strong>Developer settings</strong>.</li>
+<li><em>Prawa, szeroka część</em> → formularz profilu: <strong>Name, Public email, Bio, URL, Social accounts, Company, Location</strong>, po prawej zdjęcie profilowe z przyciskiem <strong>Edit</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Password and authentication – hasło, passkeys, 2FA</li><li><b class="pin">2</b> SSH and GPG keys – klucze do łączenia się z Gitem</li><li><b class="pin">3</b> Emails – adresy e-mail, ukrycie prywatnego adresu</li><li><b class="pin">4</b> Billing and licensing – plan, zużycie, budżety (rozdz. 7)</li></ul>
+</div></figure><h2 id="s10">2.5. Bezpieczeństwo: uwierzytelnianie dwuskładnikowe (2FA)</h2>
+<p>Od marca 2023 r. GitHub stopniowo <strong>wymaga 2FA od osób publikujących kod</strong> na github.com – konta są obejmowane obowiązkiem grupami (m.in. według aktywności: publikowanie wydań, pakietów, akcji, zarządzanie organizacjami) i dostają czas na konfigurację. Oznacza to, że przy logowaniu oprócz hasła podajesz drugi składnik – kod z aplikacji TOTP (metoda zalecana), SMS (w wybranych krajach), klucz sprzętowy lub potwierdzenie w aplikacji GitHub Mobile.</p>
+<p><strong>Jak włączyć 2FA:</strong></p>
+<ol>
+<li><em>Settings → Password and authentication</em>.</li>
+<li>W sekcji <strong>Two-factor authentication</strong> kliknij <strong>Enable two-factor authentication</strong>.</li>
+<li>Zeskanuj kod QR aplikacją TOTP (np. Microsoft Authenticator, Google Authenticator, 1Password, Bitwarden, Aegis) i wpisz 6-cyfrowy kod.</li>
+<li><strong>Pobierz i zapisz kody odzyskiwania</strong> (<em>recovery codes</em>) – przycisk <strong>Download</strong>.</li>
+<li>Potwierdź przyciskiem <strong>I have saved my recovery codes</strong>.</li>
+<li>Opcjonalnie dodaj zapasowy sposób: klucz bezpieczeństwa (<em>security key</em>) lub <strong>GitHub Mobile</strong>. Klucze dostępu (<strong>passkeys</strong>) dodasz w osobnej sekcji <em>Passkeys</em> na tej samej stronie.</li>
+</ol>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/settings/security</span></div><figcaption>Rys. 2.4 – Konfiguracja 2FA</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-4.jpg" alt="Zrzut ekranu GitHub – rysunek 2.4 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Zrzut przewinięty do sekcji 2FA; stan zabezpieczeń konta zamazany. Wyżej na tej stronie znajduje się sekcja Sign in methods (Email, Password, Passkeys, logowanie przez Google/Apple).</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/settings/security</code> (strona <em>Password and authentication</em>) przewiniętą do sekcji <em>Two-factor authentication</em>. Drugi zrzut: kreator po kliknięciu <em>Enable</em> – ekran z kodem QR (<strong>rozmyj kod QR i sekret przed publikacją!</strong>).</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra strony</em> → sekcja <strong>Change password</strong>.</li>
+<li><em>Środek</em> → sekcja <strong>Passkeys</strong> z przyciskiem <strong>Add a passkey</strong>.</li>
+<li><em>Niżej</em> → sekcja <strong>Two-factor authentication</strong> z zielonym przyciskiem <strong>Enable two-factor authentication</strong> (lub listą metod, jeśli 2FA jest już włączone: <em>Authenticator app, SMS/Text message, Security keys, GitHub Mobile</em>).</li>
+<li><em>Dół</em> → <strong>Recovery options</strong> (<em>Recovery codes</em>).</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Przycisk Enable two-factor authentication – uruchamia kreator 2FA (kod QR, kod weryfikacyjny, kody odzyskiwania)</li></ul>
+</div></figure><div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> Utrata telefonu z aplikacją TOTP <strong>i</strong> kodów odzyskiwania może oznaczać <strong>trwałą utratę dostępu do konta</strong> – wsparcie GitHuba z założenia nie przywraca takich kont. Przechowuj kody odzyskiwania w menedżerze haseł i skonfiguruj co najmniej dwie metody 2FA.</p>
+</div>
+<h2 id="s11">2.6. Jak Git „loguje się” do GitHuba: HTTPS + token czy SSH?</h2>
+<p>Od sierpnia 2021 r. <strong>nie można używać hasła do konta</strong> podczas operacji Gita (<code>git push</code>, <code>git clone</code> prywatnego repo itd.). Masz dwie główne możliwości:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>HTTPS + token (PAT)</th>
+<th>SSH</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Adres repozytorium</td>
+<td><code>https://github.com/user/repo.git</code></td>
+<td><code>git@github.com:user/repo.git</code></td>
+</tr>
+<tr>
+<td>Czym się uwierzytelniasz</td>
+<td>Osobisty token dostępu (<em>Personal access token</em>) lub menedżer poświadczeń</td>
+<td>Para kluczy: prywatny (u Ciebie) + publiczny (na GitHubie)</td>
+</tr>
+<tr>
+<td>Zalety</td>
+<td>Działa wszędzie, także za firmowymi zaporami</td>
+<td>Wygodne – brak wpisywania haseł; klucz nie wygasa sam</td>
+</tr>
+<tr>
+<td>Wady</td>
+<td>Token zwykle ma datę ważności, trzeba go odnawiać</td>
+<td>Port 22 bywa blokowany w sieciach firmowych</td>
+</tr>
+<tr>
+<td>Dla kogo</td>
+<td>Początkujący, Windows z Git Credential Manager</td>
+<td>Osoby pracujące codziennie z terminalem</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tip">
+<p><strong>Wskazówka dla początkujących:</strong> Najprostsza droga to zainstalować <strong>GitHub CLI</strong> i wpisać <code>gh auth login</code> – narzędzie przeprowadzi Cię przez logowanie w przeglądarce i samo skonfiguruje Gita. Na Windowsie podobnie działa <strong>Git Credential Manager</strong> dołączany do instalatora Git for Windows.</p>
+</div>
+<h3>Klucz SSH krok po kroku</h3>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash"># 1. Wygeneruj parę kluczy (algorytm Ed25519)
+ssh-keygen -t ed25519 -C &quot;jan.kowalski@example.com&quot;
+#    Zatwierdź domyślną lokalizację (Enter) i ustaw hasło (passphrase)
+
+# 2. Uruchom agenta SSH i dodaj do niego klucz
+eval &quot;$(ssh-agent -s)&quot;
+ssh-add ~/.ssh/id_ed25519
+
+# 3. Wyświetl KLUCZ PUBLICZNY (z rozszerzeniem .pub!) i skopiuj go
+cat ~/.ssh/id_ed25519.pub
+
+# 4. Po dodaniu klucza na GitHubie – sprawdź połączenie
+ssh -T git@github.com
+#    Przy pierwszym połączeniu SSH zapyta o autentyczność hosta –
+#    porównaj odcisk z listą &quot;GitHub's SSH key fingerprints&quot; w GitHub Docs
+# Hi jan-kowalski! You've successfully authenticated...
+</code></pre></div>
+<p>Polecenia z kroku 2 dotyczą powłoki bash/zsh (Linux, macOS, Git Bash na Windows). Jeśli sieć blokuje port 22, GitHub udostępnia SSH także przez port 443 (<code>ssh.github.com</code>).</p>
+<p>Następnie przejdź do <em>Settings → SSH and GPG keys</em> i kliknij <strong>New SSH key</strong>. Wklej klucz publiczny, nadaj mu tytuł (np. „Laptop służbowy”) i kliknij <strong>Add SSH key</strong>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/settings/ssh/new</span></div><figcaption>Rys. 2.5 – Dodawanie klucza SSH</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-5.jpg" alt="Zrzut ekranu GitHub – rysunek 2.5 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Nazwa konta zamazana. Formularz pusty – nic nie zostało zapisane.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/settings/ssh/new</code> z wypełnionym formularzem (użyj klucza testowego, który potem usuniesz).</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → menu ustawień z podświetloną pozycją <strong>SSH and GPG keys</strong>.</li>
+<li><em>Prawa część, góra</em> → nagłówek <strong>Add new SSH Key</strong>.</li>
+<li><em>Formularz</em> → pole <strong>Title</strong>, lista rozwijana <strong>Key type</strong> (<em>Authentication Key</em> / <em>Signing Key</em>), duże pole <strong>Key</strong>.</li>
+<li><em>Dół formularza</em> → zielony przycisk <strong>Add SSH key</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Title – nazwa urządzenia, np. Laptop-dom</li><li><b class="pin">2</b> Key type – Authentication Key (logowanie) lub Signing Key (podpisywanie commitów)</li><li><b class="pin">3</b> Key – wklej zawartość pliku .pub (zaczyna się np. od ssh-ed25519)</li><li><b class="pin">4</b> Przycisk Add SSH key</li></ul>
+</div></figure><div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> Nigdy nie wklejaj na GitHuba ani nikomu nie wysyłaj pliku <strong>bez</strong> rozszerzenia <code>.pub</code> (<code>id_ed25519</code>). To Twój <strong>klucz prywatny</strong> – działa jak hasło.</p>
+</div>
+<h3>Osobisty token dostępu (PAT)</h3>
+<p>Tokeny tworzysz w <em>Settings → Developer settings → Personal access tokens</em>. Do wyboru są dwa rodzaje:</p>
+<ul>
+<li><strong>Fine-grained tokens</strong> (zalecane) – dostęp tylko do wybranych repozytoriów i tylko z wybranymi uprawnieniami; data ważności ustawiana przy tworzeniu (domyślnie 30 dni; token bez daty ważności jest możliwy, ale organizacja może narzucić maksymalny czas życia).</li>
+<li><strong>Tokens (classic)</strong> – starszy typ, szerokie zakresy (<em>scopes</em>) obejmujące wszystkie repozytoria. Używaj tylko, gdy narzędzie nie obsługuje tokenów fine-grained.</li>
+</ul>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/settings/personal-access-tokens/new</span></div><figcaption>Rys. 2.6 – Tworzenie tokena fine-grained</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/2-6.jpg" alt="Zrzut ekranu GitHub – rysunek 2.6 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Właściciel zasobów zamazany. Kolejność pól w aktualnym UI: Token name, Description, Resource owner, Expiration, Repository access, Permissions. Token nie został wygenerowany.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/settings/personal-access-tokens/new</code> – formularz przewinięty tak, by widać było nazwę, ważność i dostęp do repozytoriów; drugi zrzut – sekcja <em>Permissions</em>.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → menu <strong>Developer settings</strong>: <em>GitHub Apps, OAuth Apps, Personal access tokens</em> (rozwinięte: <em>Fine-grained tokens</em>, <em>Tokens (classic)</em>).</li>
+<li><em>Prawa część</em> → pola: <strong>Token name</strong>, <strong>Expiration</strong> (lista: 7/30/60/90 dni, <em>Custom</em>, <em>No expiration</em>), <strong>Description</strong>, <strong>Resource owner</strong>, sekcja <strong>Repository access</strong> (<em>Public repositories / All repositories / Only select repositories</em>).</li>
+<li><em>Niżej</em> → <strong>Permissions</strong>: selektor uprawnień z zakładkami według typu zasobu (<em>Repository / Account / Organization</em>) i przyciskiem <strong>Add permissions</strong> z wyszukiwarką; dodane uprawnienia (np. <em>Contents</em>, <em>Pull requests</em>) mają poziom <em>Read-only</em> lub <em>Read and write</em>.</li>
+<li><em>Dół</em> → zielony przycisk <strong>Generate token</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Token name – nazwa tokena (wymagana)</li><li><b class="pin">2</b> Expiration – domyślnie 30 dni; ustaw najkrótszy sensowny czas</li><li><b class="pin">3</b> Repository access – wybierz Only select repositories, by ograniczyć dostęp (niżej na stronie: Permissions i Generate token)</li><li><b class="pin">4</b> Developer settings → Personal access tokens → Fine-grained tokens / Tokens (classic)</li></ul>
+</div></figure><div class="warn">
+<p><strong>Uwaga:</strong> Token traktuj jak hasło. Nie wklejaj go do kodu, plików konfiguracyjnych w repozytorium ani na czat. Jeśli wycieknie – natychmiast go usuń (<em>Delete</em>) i wygeneruj nowy.</p>
+</div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 2</strong></p>
+<ul>
+<li>GitHub Docs – <em>Creating an account on GitHub</em>: <a href="https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github">https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github</a></li>
+<li>GitHub Docs – <em>GitHub Command Palette</em>: <a href="https://docs.github.com/en/get-started/accessibility/github-command-palette">https://docs.github.com/en/get-started/accessibility/github-command-palette</a></li>
+<li>GitHub Docs – <em>Configuring two-factor authentication</em>: <a href="https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication">https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/configuring-two-factor-authentication</a></li>
+<li>GitHub Docs – <em>About mandatory two-factor authentication</em>: <a href="https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/about-mandatory-two-factor-authentication">https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa/about-mandatory-two-factor-authentication</a></li>
+<li>GitHub Docs – <em>Generating a new SSH key and adding it to the ssh-agent</em>: <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent">https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent</a></li>
+<li>GitHub Docs – <em>Managing your personal access tokens</em>: <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens">https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens</a></li>
+<li>GitHub Docs – <em>Keyboard shortcuts</em>: <a href="https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts">https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts</a></li>
+<li>Pro Git (PL) – 6.1 GitHub: zakładanie i konfiguracja konta (rozdział nieprzetłumaczony – tekst po angielsku): <a href="https://git-scm.com/book/pl/v2/GitHub-Account-Setup-and-Configuration">https://git-scm.com/book/pl/v2/GitHub-Account-Setup-and-Configuration</a></li>
+<li>Pro Git (PL) – 4.3 Generowanie Twojego publicznego klucza SSH: <a href="https://git-scm.com/book/pl/v2/Git-na-serwerze-Generowanie-Twojego-publicznego-klucza-SSH">https://git-scm.com/book/pl/v2/Git-na-serwerze-Generowanie-Twojego-publicznego-klucza-SSH</a></li>
+<li>Microsoft Learn (PL) – <em>Wprowadzenie do produktów usługi GitHub</em>: <a href="https://learn.microsoft.com/pl-pl/training/modules/github-introduction-products/">https://learn.microsoft.com/pl-pl/training/modules/github-introduction-products/</a></li>
+</ul>
+</div>
+</section>
+<section class="chapter" id="r3" style="--c:#ab7df8"><div class="commit"><span class="dot"></span><code>feature/repo</code></div>
+<h1>3. Podstawowe pojęcia i widok repozytorium</h1>
+<h2 id="s12">3.1. Czym jest repozytorium?</h2>
+<p><strong>Repozytorium</strong> (<em>repository</em>, potocznie „repo”) to folder projektu wraz z pełną historią zmian. Na GitHubie każde repozytorium ma adres <code>https://github.com/WŁAŚCICIEL/NAZWA</code> i może być:</p>
+<ul>
+<li><strong>publiczne</strong> (<em>Public</em>) – każdy może je oglądać i klonować,</li>
+<li><strong>prywatne</strong> (<em>Private</em>) – widoczne tylko dla Ciebie i zaproszonych współpracowników,</li>
+<li><strong>wewnętrzne</strong> (<em>Internal</em>) – tylko w planach Enterprise, widoczne dla członków firmy.</li>
+</ul>
+<h2 id="s13">3.2. Tworzenie nowego repozytorium</h2>
+<p>Kliknij <strong>„+” → New repository</strong> lub wejdź na <code>https://github.com/new</code>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/new</span></div><figcaption>Rys. 3.1 – Formularz „Create a new repository”</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/3-1.jpg" alt="Zrzut ekranu GitHub – rysunek 3.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Właściciel zamazany; przykładowa nazwa wpisana bez zatwierdzania formularza. Niżej na stronie: Add license i przycisk Create repository.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/new</code> z wypełnioną nazwą <code>moj-pierwszy-projekt</code>, włączoną opcją README i wybranym szablonem .gitignore.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra</em> → nagłówek <strong>Create a new repository</strong> i informacja o polach wymaganych (*).</li>
+<li><em>Sekcja ogólna</em> → lista <strong>Owner</strong> (Ty lub organizacja) / pole <strong>Repository name</strong>; pod nim zielony komunikat o dostępności nazwy; pole <strong>Description</strong>.</li>
+<li><em>Sekcja konfiguracji</em> → wybór <strong>Visibility</strong> (<em>Public / Private</em>), przełącznik/pole <strong>Add README</strong>, lista <strong>Add .gitignore</strong> (szablony, np. <em>Node</em>, <em>Python</em>), lista <strong>Add license</strong> (np. <em>MIT License</em>).</li>
+<li><em>Dół, po prawej</em> → zielony przycisk <strong>Create repository</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Repository name – krótko, małymi literami, słowa oddzielone myślnikami; zielony komunikat potwierdza dostępność</li><li><b class="pin">2</b> Choose visibility – Public (widzi każdy) / Private (tylko zaproszeni)</li><li><b class="pin">3</b> Add README – przełącznik; włącz przy nowym projekcie, wyłącz, gdy wypychasz istniejący projekt z dysku</li><li><b class="pin">4</b> Add .gitignore – szablon dla języka projektu</li></ul>
+</div></figure><h2 id="s14">3.3. Anatomia strony repozytorium</h2>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/git/git</span></div><figcaption>Rys. 3.2 – Strona główna repozytorium (zakładka Code)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/3-2.jpg" alt="Zrzut ekranu GitHub – rysunek 3.2 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Publiczne repozytorium, widok bez logowania; nazwy repozytorium, autora i opis zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> dowolne popularne repozytorium publiczne z README, kilkoma gałęziami i wydaniami, np. <code>https://github.com/git/git</code> lub własne repozytorium ćwiczeniowe. Okno min. 1280 px szerokości.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Pasek górny, lewa strona</em> → ☰, logo, <strong>ścieżka</strong> <code>właściciel / nazwa-repo</code>.</li>
+<li><em>Pod paskiem – rząd zakładek</em> → <strong>Code, Issues, Pull requests, Discussions</strong> (opcjonalnie), <strong>Actions, Projects, Wiki, Security &amp; quality, Insights, Settings</strong> (Settings widoczne tylko z uprawnieniami administratora).</li>
+<li><em>Nagłówek repo, lewa strona</em> → nazwa repozytorium i etykieta <strong>Public/Private</strong>.</li>
+<li><em>Nagłówek repo, prawa strona</em> → przyciski <strong>Pin</strong>, <strong>Watch</strong> (z licznikiem), <strong>Fork</strong> (z licznikiem), <strong>Star</strong> (z licznikiem).</li>
+<li><em>Nad listą plików, lewa strona</em> → przełącznik gałęzi (<strong>main ▾</strong>), linki <strong>Branches</strong> i <strong>Tags</strong>.</li>
+<li><em>Nad listą plików, prawa strona</em> → pole <strong>Go to file</strong>, przycisk <strong>Add file ▾</strong>, zielony przycisk <strong>&lt;&gt; Code ▾</strong>.</li>
+<li><em>Środek</em> → wiersz ostatniego commita (autor, opis, skrót SHA, czas, link <strong>N Commits</strong> do historii), pod nim <strong>lista plików i folderów</strong>.</li>
+<li><em>Pod listą plików</em> → wyrenderowany <strong>README.md</strong> (zakładki <em>README</em>, <em>License</em>, <em>Code of conduct</em>…).</li>
+<li><em>Prawa kolumna</em> → panel <strong>About</strong> (opis, strona WWW, tematy/<em>topics</em>, licencja, liczniki), sekcje <strong>Releases</strong>, <strong>Packages</strong>, <strong>Contributors</strong>, <strong>Languages</strong> (kolorowy pasek języków).</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Rząd zakładek – Code, Pull requests, Actions, Security and quality, Insights (Issues/Settings zależnie od repo i uprawnień)</li><li><b class="pin">2</b> Przełącznik gałęzi – podgląd plików na innej gałęzi</li><li><b class="pin">3</b> Zielony przycisk Code – link do klonowania lub ZIP</li><li><b class="pin">4</b> N Commits – pełna historia zmian</li><li><b class="pin">5</b> Fork – własna kopia repozytorium</li><li><b class="pin">6</b> Star – zakładka / wyraz uznania</li><li><b class="pin">7</b> Notifications (Watch) – ustawienia powiadomień</li><li><b class="pin">8</b> Panel About – opis projektu i tematy</li></ul>
+</div></figure><h3>Zakładki repozytorium – tabela</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Zakładka</th>
+<th>Po polsku</th>
+<th>Do czego służy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code</strong></td>
+<td>Kod</td>
+<td>Przeglądanie plików, gałęzi, historii, README; klonowanie</td>
+</tr>
+<tr>
+<td><strong>Issues</strong></td>
+<td>Zgłoszenia</td>
+<td>Błędy, pomysły, zadania; dyskusja, etykiety (<em>labels</em>), przypisania</td>
+</tr>
+<tr>
+<td><strong>Pull requests</strong></td>
+<td>Żądania scalenia</td>
+<td>Propozycje zmian do przeglądu i włączenia do kodu</td>
+</tr>
+<tr>
+<td><strong>Discussions</strong></td>
+<td>Dyskusje</td>
+<td>Forum Q&amp;A dla społeczności (opcjonalne)</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>Akcje / automatyzacja</td>
+<td>Przepływy CI/CD: testy, budowanie, wdrożenia</td>
+</tr>
+<tr>
+<td><strong>Projects</strong></td>
+<td>Projekty</td>
+<td>Tablice kanban i tabele planowania pracy</td>
+</tr>
+<tr>
+<td><strong>Wiki</strong></td>
+<td>Wiki</td>
+<td>Rozbudowana dokumentacja projektu</td>
+</tr>
+<tr>
+<td><strong>Security &amp; quality</strong></td>
+<td>Bezpieczeństwo i jakość</td>
+<td>Alerty Dependabot, skanowanie kodu i sekretów, polityka bezpieczeństwa, jakość kodu (do kwietnia 2026 zakładka nazywała się <em>Security</em>)</td>
+</tr>
+<tr>
+<td><strong>Insights</strong></td>
+<td>Statystyki</td>
+<td>Aktywność, współtwórcy, ruch, graf zależności</td>
+</tr>
+<tr>
+<td><strong>Settings</strong></td>
+<td>Ustawienia</td>
+<td>Nazwa, widoczność, współpracownicy, reguły gałęzi, usuwanie repo</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Na każdej stronie repozytorium naciśnij klawisz <code>.</code> (kropka) – otworzy się <strong>edytor github.dev</strong> (lekki VS Code w przeglądarce), w którym wygodnie zmienisz kilka plików naraz.</p>
+</div>
+<h3>Zakładka Settings – najważniejsze miejsca</h3>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/settings</span></div><figcaption>Rys. 3.3 – Ustawienia repozytorium</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/3-3.jpg" alt="Zrzut ekranu GitHub – rysunek 3.3 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Repozytorium prywatne; nazwa konta i repozytorium zamazane. Na dole strony (poza kadrem) znajduje się Danger Zone.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/WŁAŚCICIEL/REPO/settings</code> (własne repozytorium testowe).</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → <strong>General</strong>; grupa <strong>Access</strong>: <em>Collaborators</em> (w repo organizacji: <em>Collaborators &amp; teams</em>); grupa <strong>Code, planning, and automation</strong>: <em>Branches, Tags, Rules → Rulesets, Actions, Webhooks, Environments, Codespaces, Pages</em>; grupa <strong>Security</strong> (w nowszym UI <em>Security and quality</em>): <em>Advanced Security, Deploy keys, Secrets and variables</em>. Nazwy grup porównaj z aktualnym UI przed wykonaniem zrzutu.</li>
+<li><em>Prawa część (General)</em> → <strong>Repository name</strong> z przyciskiem <em>Rename</em>, ustawienie <strong>Default branch</strong>, sekcja <strong>Features</strong> (pola wyboru: <em>Wikis, Issues, Discussions, Projects</em>), sekcja <strong>Pull Requests</strong> (dozwolone sposoby scalania).</li>
+<li><em>Sam dół strony</em> → czerwona ramka <strong>Danger Zone</strong>: <em>Change visibility, Transfer ownership, Archive this repository, Delete this repository</em>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Collaborators – zapraszanie osób do repozytorium</li><li><b class="pin">2</b> Rulesets / Branches – ochrona gałęzi main</li><li><b class="pin">3</b> Secrets and variables – klucze API dla GitHub Actions</li><li><b class="pin">4</b> Advanced Security (grupa Security and quality) – Dependabot, skanowanie sekretów i kodu</li></ul>
+</div></figure><h2 id="s15">3.4. README.md – wizytówka projektu</h2>
+<p>Plik <code>README.md</code> w katalogu głównym jest automatycznie wyświetlany pod listą plików. Piszesz go w języku <strong>Markdown</strong>. Dobry README odpowiada na pytania: <em>co to jest, jak to uruchomić, jak tego używać, jak pomóc w rozwoju</em>.</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-markdown"># Nazwa projektu
+
+Krótki opis: co robi projekt i dla kogo jest.
+
+## Instalacja
+```bash
+npm install
+```
+
+## Użycie
+Przykład uruchomienia i zrzut ekranu.
+
+## Jak współtworzyć
+Zobacz plik CONTRIBUTING.md.
+
+## Licencja
+MIT
+</code></pre></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Jeśli utworzysz <strong>publiczne</strong> repozytorium o nazwie <strong>identycznej z Twoją nazwą użytkownika</strong> (np. <code>jan-kowalski/jan-kowalski</code>) z plikiem <code>README.md</code> w katalogu głównym, ten README wyświetli się na górze Twojego profilu – świetne miejsce na krótkie przedstawienie się.</p>
+</div>
+<h2 id="s16">3.5. .gitignore – czego Git ma nie śledzić</h2>
+<p>Plik <code>.gitignore</code> zawiera wzorce plików i folderów, które Git ma <strong>ignorować</strong>: zależności, pliki tymczasowe, wyniki kompilacji i – przede wszystkim – <strong>pliki z sekretami</strong>.</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-gitignore"># Zależności
+node_modules/
+venv/
+
+# Wyniki budowania
+dist/
+build/
+*.log
+
+# Sekrety i konfiguracja lokalna
+.env
+.env.*
+!.env.example
+
+# Pliki systemowe i IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+</code></pre></div>
+<div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> <code>.gitignore</code> <strong>nie działa wstecz</strong>. Jeśli plik został już raz zatwierdzony, dopisanie go do <code>.gitignore</code> nie usunie go z repozytorium. Trzeba: (1) dopisać go do <code>.gitignore</code>, (2) wyrzucić ze śledzenia poleceniem <code>git rm --cached .env</code> (dla folderów: <code>git rm -r --cached folder/</code>), (3) zatwierdzić zmianę. Plik zostaje na Twoim dysku, ale <strong>u współpracowników, którzy pobiorą ten commit, Git usunie go z dysku</strong> – uprzedź zespół. Plik nadal pozostaje też w historii, więc jeśli zawierał sekret – <strong>unieważnij ten sekret</strong> (patrz rozdział 5).</p>
+</div>
+<h2 id="s17">3.6. Clone, Commit, Push, Pull – cykl pracy</h2>
+<h3>Klonowanie (Clone)</h3>
+<p><strong>Klonowanie</strong> to pobranie pełnej kopii repozytorium (z historią) na Twój komputer. Link znajdziesz pod zielonym przyciskiem <strong>&lt;&gt; Code</strong>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">github.com</span></div><figcaption>Rys. 3.4 – Rozwinięte menu przycisku „Code”</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/3-4.jpg" alt="Zrzut ekranu GitHub – rysunek 3.4 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Widok bez logowania – po zalogowaniu pojawiają się też zakładki Local / Codespaces i opcja SSH. Nazwy repozytorium zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> stronę repozytorium po kliknięciu zielonego przycisku <strong>&lt;&gt; Code</strong> – widoczne rozwinięte menu.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra menu</em> → dwie zakładki: <strong>Local</strong> i <strong>Codespaces</strong>.</li>
+<li><em>Zakładka Local</em> → sekcja <strong>Clone</strong> z przełącznikami <strong>HTTPS / SSH / GitHub CLI</strong>, pole z adresem i <strong>ikona kopiowania</strong> (dwa nakładające się kwadraty).</li>
+<li><em>Niżej</em> → <strong>Open with GitHub Desktop</strong> oraz <strong>Download ZIP</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Zielony przycisk Code – pobranie linku do klonowania</li><li><b class="pin">2</b> Przełącznik HTTPS / GitHub CLI (oraz SSH po zalogowaniu)</li><li><b class="pin">3</b> Ikona kopiowania adresu</li><li><b class="pin">4</b> Download ZIP – same pliki, bez historii Gita</li></ul>
+</div></figure><div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">git clone https://github.com/jan-kowalski/moj-pierwszy-projekt.git
+cd moj-pierwszy-projekt
+</code></pre></div>
+<h3>Zatwierdzanie (Commit), wysyłanie (Push), pobieranie (Pull)</h3>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash"># 1. Pobierz najnowsze zmiany z GitHuba, zanim zaczniesz pracę
+git pull
+
+# 2. Wprowadź zmiany w plikach... następnie:
+git status
+git add index.html style.css     # lub: git add -A  (wszystkie zmiany w repozytorium)
+git commit -m &quot;Dodaj stylowanie nagłówka&quot;
+
+# 3. Wyślij zatwierdzone zmiany na GitHuba
+git push
+</code></pre></div>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Polecenie</th>
+<th>Po polsku</th>
+<th>Co robi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>git clone &lt;url&gt;</code></td>
+<td>sklonuj</td>
+<td>Kopiuje zdalne repo na dysk (z historią)</td>
+</tr>
+<tr>
+<td><code>git add &lt;plik&gt;</code></td>
+<td>dodaj do poczekalni</td>
+<td>Oznacza zmiany do zatwierdzenia</td>
+</tr>
+<tr>
+<td><code>git commit -m "..."</code></td>
+<td>zatwierdź</td>
+<td>Zapisuje migawkę zawartości poczekalni w lokalnej historii</td>
+</tr>
+<tr>
+<td><code>git push</code></td>
+<td>wypchnij / wyślij</td>
+<td>Wysyła lokalne commity na GitHuba</td>
+</tr>
+<tr>
+<td><code>git pull</code></td>
+<td>pobierz i scal</td>
+<td><code>fetch</code> + scalenie (<em>merge</em>) lub <em>rebase</em> – zależnie od ustawienia <code>pull.rebase</code> (rozdz. 1.5)</td>
+</tr>
+<tr>
+<td><code>git fetch</code></td>
+<td>pobierz</td>
+<td>Pobiera nowe commity i aktualizuje gałęzie <code>origin/*</code>, <strong>bez</strong> zmiany Twoich plików i gałęzi</td>
+</tr>
+<tr>
+<td><code>git log --oneline</code></td>
+<td>historia</td>
+<td>Wyświetla skróconą listę commitów</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Podłączanie istniejącego projektu do pustego repozytorium</h3>
+<p>Utwórz na GitHubie repozytorium <strong>bez</strong> README, <code>.gitignore</code> i licencji (całkowicie puste) – inaczej pierwszy <code>push</code> zostanie odrzucony, bo zdalne repo będzie miało commit, którego nie masz lokalnie.</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">cd moj-projekt
+git init
+git add .
+git commit -m &quot;Pierwszy commit&quot;
+git branch -M main          # zbędne, jeśli ustawiłeś init.defaultBranch
+git remote add origin git@github.com:jan-kowalski/moj-projekt.git
+git push -u origin main     # -u zapamiętuje powiązanie gałęzi z origin/main
+</code></pre></div>
+<h3>Commit bezpośrednio w przeglądarce</h3>
+<p>Małe zmiany (np. literówka w README) możesz zrobić bez terminala: otwórz plik → ikona ołówka (<strong>Edit this file</strong>) → wprowadź zmianę → <strong>Commit changes…</strong>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">github.com</span></div><figcaption>Rys. 3.5 – Okno „Commit changes” w edytorze WWW</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/3-5.jpg" alt="Zrzut ekranu GitHub – rysunek 3.5 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Edytor pliku README w przeglądarce; nazwa repozytorium, drzewo plików i treść pliku zamazane. Przycisk Commit changes… jest aktywny dopiero po wprowadzeniu zmiany – po kliknięciu otwiera okno opisane w mapie układu. Nic nie zostało zatwierdzone.</span></p>
+<p><strong>Co uchwycić:</strong> edycję pliku README.md w przeglądarce, po kliknięciu <strong>Commit changes…</strong> – otwarte okno dialogowe.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Tło</em> → edytor pliku z zakładką <strong>Preview</strong> (podgląd).</li>
+<li><em>Okno dialogowe, góra</em> → pole <strong>Commit message</strong> (wstępnie wypełnione, np. „Update README.md”).</li>
+<li><em>Środek</em> → pole <strong>Extended description</strong> (opcjonalny dłuższy opis).</li>
+<li><em>Pod opisem</em> → lista rozwijana z <strong>adresem e-mail autora commita</strong> (wybierz adres noreply, jeśli ukrywasz prywatny).</li>
+<li><em>Niżej</em> → dwie opcje radiowe: <strong>Commit directly to the main branch</strong> oraz <strong>Create a new branch for this commit and start a pull request</strong>.</li>
+<li><em>Dół, prawa strona</em> → przyciski <strong>Cancel</strong> i zielony <strong>Commit changes</strong> / <strong>Propose changes</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Zakładki Edit / Preview – edycja i podgląd Markdown</li><li><b class="pin">2</b> Commit changes… – otwiera okno z opisem commita i wyborem gałęzi</li><li><b class="pin">3</b> Cancel changes – porzuca edycję</li></ul>
+</div></figure><div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> Komunikat <code>! [rejected] ... (fetch first)</code> lub <code>(non-fast-forward)</code> przy <code>git push</code> oznacza, że na GitHubie są zmiany, których nie masz lokalnie. Rozwiązanie: najpierw <code>git pull</code>, rozwiąż ewentualne konflikty, dopiero potem <code>git push</code>. <strong>Nie używaj</strong> <code>git push --force</code> na wspólnych gałęziach – nadpiszesz pracę innych. Jeśli naprawdę musisz nadpisać własną gałąź, użyj bezpieczniejszego <code>git push --force-with-lease</code>.</p>
+</div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 3</strong></p>
+<ul>
+<li>GitHub Docs – <em>About repositories</em>: <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories">https://docs.github.com/en/repositories/creating-and-managing-repositories/about-repositories</a></li>
+<li>GitHub Docs – <em>Creating a new repository</em>: <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository">https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository</a></li>
+<li>GitHub Docs – <em>About the repository README file</em>: <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes">https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes</a></li>
+<li>GitHub Docs – <em>Ignoring files</em>: <a href="https://docs.github.com/en/get-started/git-basics/ignoring-files">https://docs.github.com/en/get-started/git-basics/ignoring-files</a></li>
+<li>GitHub Blog – <em>The Security tab is now Security &amp; quality</em> (2.04.2026): <a href="https://github.blog/changelog/2026-04-02-the-security-tab-is-now-security-quality">https://github.blog/changelog/2026-04-02-the-security-tab-is-now-security-quality</a></li>
+<li>GitHub Docs – <em>Cloning a repository</em>: <a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository">https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository</a></li>
+<li>Pro Git (PL) – 2.1 Pierwsze repozytorium Gita: <a href="https://git-scm.com/book/pl/v2/Podstawy-Gita-Pierwsze-repozytorium-Gita">https://git-scm.com/book/pl/v2/Podstawy-Gita-Pierwsze-repozytorium-Gita</a></li>
+<li>Pro Git (PL) – 2.2 Rejestrowanie zmian w repozytorium: <a href="https://git-scm.com/book/pl/v2/Podstawy-Gita-Rejestrowanie-zmian-w-repozytorium">https://git-scm.com/book/pl/v2/Podstawy-Gita-Rejestrowanie-zmian-w-repozytorium</a></li>
+<li>Pro Git (PL) – 2.5 Praca ze zdalnym repozytorium: <a href="https://git-scm.com/book/pl/v2/Podstawy-Gita-Praca-ze-zdalnym-repozytorium">https://git-scm.com/book/pl/v2/Podstawy-Gita-Praca-ze-zdalnym-repozytorium</a></li>
+<li>Microsoft Learn (PL) – <em>Wprowadzenie do usługi GitHub</em>: <a href="https://learn.microsoft.com/pl-pl/training/modules/introduction-to-github/">https://learn.microsoft.com/pl-pl/training/modules/introduction-to-github/</a></li>
+<li>Microsoft Learn (PL) – <em>Efektywne komunikowanie się w usłudze GitHub przy użyciu języka Markdown</em>: <a href="https://learn.microsoft.com/pl-pl/training/modules/communicate-using-markdown/">https://learn.microsoft.com/pl-pl/training/modules/communicate-using-markdown/</a></li>
+<li>Just Join IT – sekcje „Git komendy” i „.gitignore”: <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych</a></li>
+</ul>
+</div>
+</section><section class="chapter" id="r4" style="--c:#f0883e"><div class="commit"><span class="dot"></span><code>feature/pull-request</code></div>
+<h1>4. Praca z gałęziami i współpraca (Workflow)</h1>
+<h2 id="s18">4.1. Gałąź (Branch)</h2>
+<p><strong>Gałąź</strong> (<em>branch</em>) to niezależna linia rozwoju projektu. Domyślna gałąź (zwykle <code>main</code>) powinna zawierać zawsze działający, „produkcyjny” kod. Każdą nową funkcję lub poprawkę rozwijasz na <strong>osobnej gałęzi</strong>, a po sprawdzeniu włączasz ją do <code>main</code>.</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-text">main     ●───●───────────●───────●   ← stabilny kod
+              \         /
+feature        ●───●───●             ← Twoja praca nad nową funkcją
+</code></pre></div>
+<p>Technicznie gałąź w Gicie to tylko <strong>lekki wskaźnik</strong> na konkretny commit – tworzenie gałęzi jest natychmiastowe i nie kopiuje plików.</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">git branch                       # lista lokalnych gałęzi (* = bieżąca)
+git switch -c feature/logowanie  # utwórz nową gałąź i przełącz się na nią
+# (starsza składnia: git checkout -b feature/logowanie)
+
+# ... praca, git add, git commit ...
+
+git push -u origin feature/logowanie   # wyślij gałąź na GitHuba
+git switch main                        # wróć na main
+git pull                               # pobierz scalone zmiany
+git branch -d feature/logowanie        # usuń scaloną gałąź lokalnie
+# Jeśli PR scalono metodą Squash lub Rebase, -d zgłosi &quot;not fully merged&quot;
+# (powstały nowe commity) – wtedy użyj: git branch -D feature/logowanie
+</code></pre></div>
+<p><code>git switch</code> i <code>git restore</code> wymagają Gita w wersji 2.23 lub nowszej.</p>
+<div class="tip">
+<p><strong>Wskazówka – nazewnictwo gałęzi:</strong> stosuj prefiksy i krótkie opisy, np. <code>feature/formularz-kontaktowy</code>, <code>fix/blad-logowania</code>, <code>docs/instrukcja-instalacji</code>. Unikaj spacji i polskich znaków. W zespołach często dodaje się numer zgłoszenia: <code>fix/123-blad-logowania</code>.</p>
+</div>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/branches</span></div><figcaption>Rys. 4.1 – Przełącznik gałęzi i lista gałęzi</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-1.jpg" alt="Zrzut ekranu GitHub – rysunek 4.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Widok (b): strona /branches publicznego repozytorium; nazwa repozytorium i awatary autorów zamazane. Filtry są w lewym panelu: Branches, Active, Stale, All.</span></p>
+<p><strong>Co uchwycić:</strong> (a) stronę repozytorium z rozwiniętą listą <strong>main ▾</strong>; (b) stronę <code>https://github.com/WŁAŚCICIEL/REPO/branches</code>.</p>
+<p><strong>Mapa układu (a):</strong></p>
+<ul>
+<li><em>Lewa strona nad listą plików</em> → przycisk z nazwą gałęzi <strong>main ▾</strong>.</li>
+<li><em>Rozwinięte okno</em> → zakładki <strong>Branches</strong> / <strong>Tags</strong>, pole <strong>Find or create a branch…</strong>, lista gałęzi (domyślna oznaczona etykietą <em>default</em>), na dole link <strong>View all branches</strong>.</li>
+</ul>
+<p><strong>Mapa układu (b):</strong></p>
+<ul>
+<li><em>Góra</em> → zakładki filtrów: <strong>Yours, Active, Stale, All</strong> (w niektórych widokach także <em>Overview</em>); po prawej zielony przycisk <strong>New branch</strong>.</li>
+<li><em>Lista</em> → nazwa gałęzi, autor/czas ostatniej zmiany, wskaźnik <strong>Behind | Ahead</strong> względem domyślnej, status PR, ikona kosza.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Search branches – wyszukiwanie gałęzi</li><li><b class="pin">2</b> Etykieta Default – gałąź domyślna</li><li><b class="pin">3</b> Kolumna Behind | Ahead – ile commitów gałąź jest za / przed gałęzią domyślną</li><li><b class="pin">4</b> Ikona kosza – usunięcie gałęzi</li></ul>
+</div></figure><h2 id="s19">4.2. Fork – własna kopia cudzego projektu</h2>
+<p><strong>Fork</strong> to kopia repozytorium na <strong>Twoim koncie</strong> GitHub. Używasz go, gdy chcesz zaproponować zmiany w projekcie, do którego <strong>nie masz uprawnień zapisu</strong> (typowo: open source).</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th></th>
+<th>Branch</th>
+<th>Fork</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gdzie powstaje</td>
+<td>W tym samym repozytorium</td>
+<td>Jako nowe repozytorium na Twoim koncie</td>
+</tr>
+<tr>
+<td>Kiedy używać</td>
+<td>Masz dostęp zapisu (zespół, własny projekt)</td>
+<td>Nie masz dostępu zapisu (cudzy projekt)</td>
+</tr>
+<tr>
+<td>Jak wrócić ze zmianami</td>
+<td>Pull Request między gałęziami</td>
+<td>Pull Request z forka do repozytorium źródłowego (<em>upstream</em>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Przepływ pracy z forkiem:</strong></p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash"># 1. Na GitHubie kliknij &quot;Fork&quot; → &quot;Create fork&quot;
+# 2. Sklonuj SWÓJ fork
+git clone git@github.com:jan-kowalski/projekt.git
+cd projekt
+
+# 3. Dodaj oryginalne repozytorium jako &quot;upstream&quot;
+git remote add upstream https://github.com/autor/projekt.git
+git remote -v
+
+# 4. Pracuj na gałęzi
+git switch -c fix/literowka-w-readme
+git commit -am &quot;Popraw literówkę w README&quot;   # -a obejmuje tylko pliki już śledzone; nowe dodaj przez git add
+git push -u origin fix/literowka-w-readme
+
+# 5. Na GitHubie: &quot;Contribute&quot; → &quot;Open pull request&quot;
+
+# Później: zsynchronizuj fork z oryginałem
+git switch main
+git fetch upstream
+git merge upstream/main
+git push
+</code></pre></div>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/fork</span></div><figcaption>Rys. 4.2 – Tworzenie forka i widok forka</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-2.jpg" alt="Zrzut ekranu GitHub – rysunek 4.2 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Formularz forka publicznego repozytorium; nazwy konta, repozytorium i opis zamazane. Fork nie został utworzony.</span></p>
+<p><strong>Co uchwycić:</strong> (a) stronę <code>https://github.com/WŁAŚCICIEL/REPO/fork</code> (formularz <em>Create a new fork</em>); (b) stronę gotowego forka z widocznym paskiem synchronizacji.</p>
+<p><strong>Mapa układu (a):</strong></p>
+<ul>
+<li><em>Góra</em> → nagłówek <strong>Create a new fork</strong> i krótkie wyjaśnienie.</li>
+<li><em>Formularz</em> → <strong>Owner</strong> (Twoje konto) / <strong>Repository name</strong>, <strong>Description</strong>, pole wyboru <strong>Copy the main branch only</strong>.</li>
+<li><em>Dół</em> → zielony przycisk <strong>Create fork</strong>.</li>
+</ul>
+<p><strong>Mapa układu (b):</strong></p>
+<ul>
+<li><em>Pod nazwą repo</em> → szary dopisek <strong>forked from autor/projekt</strong>.</li>
+<li><em>Nad listą plików</em> → pasek: „This branch is N commits ahead of / behind autor/projekt:main” oraz przyciski <strong>Contribute ▾</strong> (<em>Open pull request</em>) i <strong>Sync fork ▾</strong> (<em>Update branch</em>).</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Copy the … branch only – kopiuje tylko gałąź domyślną (zwykle zostaw zaznaczone)</li><li><b class="pin">2</b> Owner / Repository name – gdzie powstanie kopia i jak się nazwie</li><li><b class="pin">3</b> Create fork – tworzy kopię na Twoim koncie</li></ul>
+</div></figure><div class="warn">
+<p><strong>Uwaga – typowy błąd:</strong> Fork <strong>nie aktualizuje się sam</strong>. Jeśli przez tygodnie nie synchronizujesz go z oryginałem, Twój Pull Request może mieć wiele konfliktów. Przed rozpoczęciem nowej pracy zawsze kliknij <strong>Sync fork</strong> (lub wykonaj <code>git fetch upstream</code> + <code>git merge upstream/main</code>).</p>
+</div>
+<h2 id="s20">4.3. GitHub Flow – zalecany sposób pracy</h2>
+<p>GitHub rekomenduje prosty, „lekki” proces zwany <strong>GitHub Flow</strong>:</p>
+<ol>
+<li><strong>Utwórz gałąź</strong> z <code>main</code>.</li>
+<li><strong>Wprowadzaj zmiany</strong> i zatwierdzaj je małymi commitami.</li>
+<li><strong>Otwórz Pull Request</strong> – nawet wcześnie, jako szkic (<em>Draft</em>), by zebrać opinie.</li>
+<li><strong>Przejdź przegląd kodu</strong> (<em>Code Review</em>) i popraw uwagi.</li>
+<li><strong>Scal</strong> (<em>Merge</em>) Pull Request do <code>main</code>.</li>
+<li><strong>Usuń gałąź</strong> – praca zakończona.</li>
+</ol>
+<h2 id="s21">4.4. Pull Request (PR) – żądanie scalenia zmian</h2>
+<p><strong>Pull Request</strong> (w polskich materiałach także „żądanie ściągnięcia”, „prośba o scalenie”) to propozycja włączenia zmian z jednej gałęzi do drugiej. To miejsce dyskusji, przeglądu kodu i automatycznych testów – zanim cokolwiek trafi do <code>main</code>.</p>
+<h3>Tworzenie Pull Requesta</h3>
+<p>Po wypchnięciu gałęzi GitHub wyświetla żółty baner <strong>„… had recent pushes – Compare &amp; pull request”</strong>. Możesz też wejść w zakładkę <strong>Pull requests → New pull request</strong>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/compare/main...feature/logowanie</span></div><figcaption>Rys. 4.3 – Formularz „Open a pull request”</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-3.jpg" alt="Zrzut ekranu GitHub – rysunek 4.3 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Strona porównania gałęzi publicznego repozytorium (nazwa zamazana). Gdy dla gałęzi nie istnieje jeszcze PR, pod paskiem porównania pojawia się formularz Open a pull request opisany w mapie układu.</span></p>
+<p><strong>Co uchwycić:</strong> stronę <code>https://github.com/WŁAŚCICIEL/REPO/compare/main...feature/logowanie</code> po kliknięciu <strong>Compare &amp; pull request</strong> – formularz z wypełnionym tytułem i opisem.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra</em> → nagłówek <strong>Open a pull request</strong> oraz pasek porównania: <strong>base: main ← compare: feature/logowanie</strong>, obok zielony komunikat <strong>✓ Able to merge</strong> (lub czerwony <em>Can't automatically merge</em>).</li>
+<li><em>Lewa, szeroka kolumna</em> → pole <strong>Add a title</strong>, edytor opisu z zakładkami <strong>Write / Preview</strong> i paskiem formatowania Markdown.</li>
+<li><em>Prawa kolumna</em> → <strong>Reviewers</strong>, <strong>Assignees</strong>, <strong>Labels</strong>, <strong>Projects</strong>, <strong>Milestone</strong>, <strong>Development</strong> (każde z ikoną koła zębatego).</li>
+<li><em>Pod formularzem</em> → zielony przycisk <strong>Create pull request</strong> ze strzałką ▾ (opcja <strong>Create draft pull request</strong>).</li>
+<li><em>Dół strony</em> → podsumowanie: liczba commitów, zmienionych plików, współtwórców oraz podgląd różnic (<em>diff</em>).</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> base ← compare – do której gałęzi i z której scalamy zmiany</li><li><b class="pin">2</b> Able to merge – brak konfliktów</li><li><b class="pin">3</b> View pull request – dla tej pary gałęzi istnieją już PR-y</li></ul>
+</div></figure><p><strong>Przykładowy opis PR:</strong></p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-markdown">## Co zmienia ten PR
+Dodaje formularz logowania z walidacją adresu e-mail.
+
+## Dlaczego
+Użytkownicy zgłaszali brak możliwości logowania na urządzeniach mobilnych.
+
+## Jak przetestować
+1. Uruchom `npm start`
+2. Wejdź na /login i wpisz niepoprawny e-mail – powinien pojawić się komunikat.
+
+Closes #42
+</code></pre></div>
+<h3>Widok Pull Requesta</h3>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/pull/1</span></div><figcaption>Rys. 4.4 – Otwarty Pull Request (zakładka Conversation)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-4.jpg" alt="Zrzut ekranu GitHub – rysunek 4.4 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Publiczny PR, widok bez logowania; nazwy repozytorium, autora, gałęzi i recenzenta zamazane. Merge box (pole scalania) znajduje się na dole zakładki Conversation – zobacz Rys. 4.6.</span></p>
+<p><strong>Co uchwycić:</strong> otwarty PR z przynajmniej jednym komentarzem i wynikiem testów, np. <code>https://github.com/WŁAŚCICIEL/REPO/pull/1</code>.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra</em> → tytuł PR z numerem <strong>#1</strong>, zielona etykieta <strong>Open</strong> (lub fioletowa <em>Merged</em>, czerwona <em>Closed</em>, szara <em>Draft</em>), informacja „X wants to merge N commits into main from feature/…”.</li>
+<li><em>Pod tytułem – zakładki</em> → <strong>Conversation, Commits, Checks, Files changed</strong> (z licznikami).</li>
+<li><em>Lewa kolumna</em> → oś czasu: opis, komentarze, commity, zdarzenia przeglądu.</li>
+<li><em>Dół lewej kolumny</em> → <strong>pole scalania</strong> (<em>merge box</em>): status przeglądów (<em>Review required / Changes approved</em>), status testów (<em>All checks have passed</em>), zielony przycisk <strong>Merge pull request ▾</strong>, link <strong>Convert to draft</strong>. (Przy włączonej kolejce scalania – <em>merge queue</em> – zamiast wyboru metody pojawia się <em>Merge when ready</em>.)</li>
+<li><em>Prawa kolumna</em> → <em>Reviewers, Assignees, Labels, Projects, Milestone, Development, Notifications</em>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Files changed – przegląd kodu linia po linii</li><li><b class="pin">2</b> Checks – wyniki testów (GitHub Actions)</li><li><b class="pin">3</b> Reviewers – osoby proszone o przegląd</li></ul>
+</div></figure><h3>Metody scalania</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Opcja</th>
+<th>Co robi</th>
+<th>Kiedy wybrać</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Create a merge commit</strong></td>
+<td>Zachowuje wszystkie commity + dodaje commit scalający</td>
+<td>Gdy historia gałęzi ma wartość</td>
+</tr>
+<tr>
+<td><strong>Squash and merge</strong></td>
+<td>Łączy wszystkie commity PR w jeden</td>
+<td>Najczęstszy wybór – czysta historia <code>main</code></td>
+</tr>
+<tr>
+<td><strong>Rebase and merge</strong></td>
+<td>Przenosi commity na koniec <code>main</code> bez commita scalającego (zawsze powstają nowe commity o nowych SHA)</td>
+<td>Liniowa historia, dopracowane commity</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="s22">4.5. Przegląd kodu (Code Review)</h2>
+<p><strong>Code Review</strong> to sprawdzenie zmian przez inną osobę przed scaleniem. Wykrywa błędy, uczy zespół i dba o spójność kodu.</p>
+<p><strong>Jak przeprowadzić przegląd na GitHubie:</strong></p>
+<ol>
+<li>Otwórz PR → zakładka <strong>Files changed</strong> (od stycznia 2026 domyślnie w nowej wersji widoku).</li>
+<li>Najedź na linię kodu i kliknij <strong>„+”</strong>, aby dodać komentarz. Możesz zaznaczyć kilka linii (przeciągając).</li>
+<li>Komentarze w trakcie przeglądu zapisują się jako szkice i zostaną wysłane razem z przeglądem.</li>
+<li>Użyj przycisku <strong>Suggest changes</strong> (ikona ±) w komentarzu, by zaproponować konkretną poprawkę, którą autor zaakceptuje jednym kliknięciem (sugestie można też zatwierdzać paczkami).</li>
+<li>Kliknij <strong>Review changes</strong> – otworzy się panel podsumowania z listą oczekujących komentarzy – wybierz decyzję i zatwierdź przyciskiem <strong>Submit review</strong>:
+   - <strong>Comment</strong> – uwagi bez decyzji,
+   - <strong>Approve</strong> – akceptacja,
+   - <strong>Request changes</strong> – zmiany wymagane przed scaleniem.</li>
+</ol>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">github.com</span></div><figcaption>Rys. 4.5 – Przegląd kodu w zakładce „Files changed”</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-5.jpg" alt="Zrzut ekranu GitHub – rysunek 4.5 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Nowa wersja widoku Files changed (2026), po zalogowaniu; nazwy repozytorium, autora i gałęzi zamazane. Przycisk zatwierdzania przeglądu nazywa się tu Submit comments.</span></p>
+<p><strong>Co uchwycić:</strong> zakładkę <strong>Files changed</strong> (nowa wersja widoku, domyślna od 22.01.2026) z otwartym komentarzem do linii oraz rozwiniętym panelem <strong>Review changes</strong>. Etykiety przycisków komentarza porównaj z aktualnym UI.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → drzewo zmienionych plików (<em>file tree</em>, z regulowaną szerokością) z polem filtrowania i znacznikami komentarzy/błędów.</li>
+<li><em>Środek</em> → widok różnic: linie usunięte (czerwone, „−”), dodane (zielone, „+”); przy numerach linii niebieski przycisk <strong>+</strong>.</li>
+<li><em>Komentarz w linii</em> → pole tekstowe z ikoną <strong>Suggest changes</strong> i przyciskiem dodania komentarza (zapisywany jako szkic przeglądu).</li>
+<li><em>Prawy górny róg widoku</em> → licznik <strong>N / M files viewed</strong>, przycisk <strong>Review changes</strong>.</li>
+<li><em>Panel Review changes</em> → lista oczekujących komentarzy, pole podsumowania, opcje radiowe <strong>Comment / Approve / Request changes</strong>, przycisk <strong>Submit review</strong>.</li>
+<li><em>Przy nagłówku każdego pliku</em> → pole wyboru <strong>Viewed</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Numer linii – kliknij go (lub zaznacz kilka linii), by dodać komentarz</li><li><b class="pin">2</b> Submit comments – wysyła przegląd: Comment / Approve / Request changes</li><li><b class="pin">3</b> Viewed – odhaczaj przejrzane pliki</li><li><b class="pin">4</b> Filtr i drzewo zmienionych plików</li><li><b class="pin">5</b> Licznik przejrzanych plików (np. 0 / 9 viewed)</li></ul>
+</div></figure><div class="tip">
+<p><strong>Wskazówka – kultura przeglądu:</strong> Komentuj kod, nie osobę. Zamiast „to jest źle” napisz „Co myślisz o użyciu tu <code>map()</code> zamiast pętli? Będzie czytelniej”. Oznaczaj drobiazgi prefiksem <em>nit:</em> („nitpick”), aby autor wiedział, że to nie blokuje scalenia. Jako autor – nie bierz uwag do siebie; recenzja to wspólna troska o jakość.</p>
+</div>
+<div class="note">
+<p><strong>Uwaga:</strong> Nie możesz zatwierdzić (<em>Approve</em>) własnego Pull Requesta – przegląd musi wykonać inna osoba z dostępem do repozytorium.</p>
+</div>
+<h2 id="s23">4.6. Konflikty scalania (Merge conflicts)</h2>
+<p><strong>Konflikt</strong> powstaje, gdy dwie gałęzie zmieniły <strong>ten sam lub sąsiadujący fragment</strong> tego samego pliku (albo np. jedna usunęła plik, który druga zmieniła, lub obie zmieniły nazwę tego samego pliku). Git nie wie, którą wersję zachować, więc prosi Ciebie o decyzję.</p>
+<p>Fragment pliku z konfliktem wygląda tak:</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-text">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+&lt;h1&gt;Witaj w naszym sklepie!&lt;/h1&gt;
+=======
+&lt;h1&gt;Witamy w Sklepie Kowalskich&lt;/h1&gt;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; feature/nowy-naglowek
+</code></pre></div>
+<ul>
+<li>Między <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code> a <code>=======</code> – wersja z <strong>Twojej bieżącej gałęzi</strong>.</li>
+<li>Między <code>=======</code> a <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> – wersja z <strong>gałęzi scalanej</strong>.</li>
+</ul>
+<p>Tak jest przy scalaniu (<em>merge</em>). Przy <em>rebase</em> (np. <code>git pull --rebase</code>) role są odwrócone – <code>HEAD</code> oznacza gałąź docelową.</p>
+<p><strong>Rozwiązanie:</strong> zostaw właściwą treść (jedną z wersji lub ich połączenie) i <strong>usuń wszystkie trzy znaczniki</strong>.</p>
+<h3>Rozwiązywanie w przeglądarce</h3>
+<p>Jeśli konflikt jest prosty (zmiany tekstowe w kilku liniach), PR pokaże komunikat <strong>„This branch has conflicts that must be resolved”</strong> z przyciskiem <strong>Resolve conflicts</strong>.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">github.com</span></div><figcaption>Rys. 4.6 – Edytor konfliktów na GitHubie</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-6.jpg" alt="Zrzut ekranu GitHub – rysunek 4.6 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Widok (a): merge box publicznego PR z konfliktem; nazwy kont, repozytoriów i gałęzi zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> (a) merge box PR z komunikatem o konflikcie; (b) edytor po kliknięciu <strong>Resolve conflicts</strong>. Aby przygotować przykład: zmień tę samą linię README w <code>main</code> i w gałęzi, a następnie otwórz PR.</p>
+<p><strong>Mapa układu (b):</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → lista plików z konfliktami i licznik konfliktów.</li>
+<li><em>Środek</em> → edytor tekstowy z podświetlonymi znacznikami <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, <code>=======</code>, <code>&gt;&gt;&gt;&gt;&gt;&gt;&gt;</code> – treść poprawiasz ręcznie i usuwasz znaczniki (w przeciwieństwie do VS Code nie ma tu przycisków <em>Accept…</em>).</li>
+<li><em>Prawy górny róg</em> → przycisk <strong>Mark as resolved</strong>, po rozwiązaniu wszystkich – zielony przycisk <strong>Commit merge</strong> (gdy gałąź jest chroniona, GitHub zaproponuje <strong>Create branch and update my pull request</strong>).</li>
+<li><em>(a) Merge box</em> → przy włączonym Copilot cloud agent może pojawić się także przycisk <strong>Fix with Copilot</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Resolve conflicts – otwiera edytor konfliktów w przeglądarce</li><li><b class="pin">2</b> Komunikat This branch has conflicts that must be resolved</li></ul>
+</div></figure><h3>Rozwiązywanie w terminalu</h3>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">git switch feature/nowy-naglowek
+git fetch origin            # pobierz najnowsze zmiany
+git merge origin/main       # scal najnowszy main do swojej gałęzi
+# CONFLICT (content): Merge conflict in index.html
+
+git status                  # pokaże pliki &quot;both modified&quot;
+# otwórz index.html w edytorze, popraw, usuń znaczniki
+
+git add index.html
+git commit                  # zatwierdź scalenie (Git zaproponuje opis)
+git push
+</code></pre></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Edytory takie jak <strong>VS Code</strong> pokazują konflikty z przyciskami <em>Accept Current / Accept Incoming / Accept Both / Compare</em> – to najwygodniejszy sposób dla początkujących. Jeśli się pogubisz, <code>git merge --abort</code> przywróci stan sprzed scalenia.</p>
+</div>
+<div class="warn">
+<p><strong>Uwaga – jak unikać konfliktów:</strong> często synchronizuj gałąź z <code>main</code>, rób małe PR-y scalane w ciągu 1–2 dni, nie formatuj całych plików przy okazji drobnej zmiany i dogadaj się z zespołem, kto pracuje nad którym plikiem.</p>
+</div>
+<h2 id="s24">4.7. Issues – zgłoszenia i planowanie</h2>
+<p><strong>Issues</strong> służą do zgłaszania błędów, pomysłów i zadań. Każde zgłoszenie ma numer (<code>#42</code>), opis w Markdown, etykiety (<em>Labels</em>: <code>bug</code>, <code>enhancement</code>, <code>good first issue</code>), osoby przypisane (<em>Assignees</em>) i kamień milowy (<em>Milestone</em>).</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/issues</span></div><figcaption>Rys. 4.7 – Lista zgłoszeń (Issues)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/4-7.jpg" alt="Zrzut ekranu GitHub – rysunek 4.7 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Lista zgłoszeń publicznego repozytorium; nazwa repozytorium i nazwy autorów zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/WŁAŚCICIEL/REPO/issues</code> z kilkoma zgłoszeniami opatrzonymi etykietami.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Góra</em> → pole wyszukiwania z filtrem (np. <code>is:issue state:open</code>), przyciski <strong>Labels</strong> i <strong>Milestones</strong>, zielony <strong>New issue</strong>.</li>
+<li><em>Lista</em> → przełącznik <strong>Open / Closed</strong> z licznikami; filtry (m.in. <strong>Labels, Assignees, Types</strong>) i menu <strong>Sort</strong>; wiersze zgłoszeń z tytułem, kolorowymi etykietami, numerem, autorem i liczbą komentarzy.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> New issue – zgłoś błąd lub pomysł (często z szablonu)</li><li><b class="pin">2</b> Pole filtra – składnia wyszukiwania, np. is:issue state:open label:bug</li><li><b class="pin">3</b> Labels – filtr po etykietach</li><li><b class="pin">4</b> Kolorowe etykiety – kategoryzacja zgłoszeń (np. bug, enhancement)</li></ul>
+</div></figure><div class="tip">
+<p><strong>Wskazówka:</strong> Wpisanie w opisie PR (lub w opisie commita) słów <strong><code>Closes #42</code></strong>, <strong><code>Fixes #42</code></strong> lub <strong><code>Resolves #42</code></strong> (działają też odmiany <em>close/closed, fix/fixed, resolve/resolved</em>) automatycznie zamknie zgłoszenie #42 w momencie scalenia PR do <strong>gałęzi domyślnej</strong>.</p>
+</div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 4</strong></p>
+<ul>
+<li>GitHub Docs – <em>GitHub flow</em>: <a href="https://docs.github.com/en/get-started/using-github/github-flow">https://docs.github.com/en/get-started/using-github/github-flow</a></li>
+<li>GitHub Docs – <em>Branches</em> (about branches): <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-branches</a></li>
+<li>GitHub Docs – <em>Fork a repository</em>: <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo</a></li>
+<li>GitHub Docs – <em>Pull requests</em> (about pull requests): <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests</a></li>
+<li>GitHub Docs – <em>Reviewing proposed changes in a pull request</em>: <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/reviewing-proposed-changes-in-a-pull-request</a></li>
+<li>GitHub Changelog – nowa strona <em>Files changed</em> domyślna (22.01.2026): <a href="https://github.blog/changelog/2026-01-22-improved-pull-request-files-changed-page-on-by-default/">https://github.blog/changelog/2026-01-22-improved-pull-request-files-changed-page-on-by-default/</a></li>
+<li>GitHub Docs – <em>About pull request reviews</em>: <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews</a></li>
+<li>GitHub Docs – <em>About merge methods on GitHub</em>: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github">https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/about-merge-methods-on-github</a></li>
+<li>GitHub Docs – <em>Resolving a merge conflict on GitHub</em>: <a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github">https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-on-github</a></li>
+<li>GitHub Docs – <em>Linking a pull request to an issue</em>: <a href="https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue">https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue</a></li>
+<li>Pro Git (PL) – 3.1 Czym jest gałąź: <a href="https://git-scm.com/book/pl/v2/Ga%c5%82%c4%99zie-Gita-Czym-jest-ga%c5%82%c4%85%c5%ba">https://git-scm.com/book/pl/v2/Ga%c5%82%c4%99zie-Gita-Czym-jest-ga%c5%82%c4%85%c5%ba</a></li>
+<li>Pro Git (PL) – 3.2 Podstawy rozgałęziania i scalania (w tym konflikty): <a href="https://git-scm.com/book/pl/v2/Ga%c5%82%c4%99zie-Gita-Podstawy-rozga%c5%82%c4%99ziania-i-scalania">https://git-scm.com/book/pl/v2/Ga%c5%82%c4%99zie-Gita-Podstawy-rozga%c5%82%c4%99ziania-i-scalania</a></li>
+<li>Pro Git (PL) – 6.2 GitHub: współtworzenie projektu (tekst po angielsku): <a href="https://git-scm.com/book/pl/v2/GitHub-Contributing-to-a-Project">https://git-scm.com/book/pl/v2/GitHub-Contributing-to-a-Project</a></li>
+<li>Pro Git (PL) – 6.3 GitHub: utrzymywanie projektu (tekst po angielsku): <a href="https://git-scm.com/book/pl/v2/GitHub-Maintaining-a-Project">https://git-scm.com/book/pl/v2/GitHub-Maintaining-a-Project</a></li>
+<li>Microsoft Learn (PL) – ścieżka <em>GitHub Foundations</em>, część 2 z 2 (m.in. moduł o współtworzeniu projektów open source): <a href="https://learn.microsoft.com/pl-pl/training/paths/github-foundations-2/">https://learn.microsoft.com/pl-pl/training/paths/github-foundations-2/</a></li>
+<li>Just Join IT – sekcje „Pull Request” i „konflikty merge”: <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych</a></li>
+</ul>
+</div>
+</section>
+<section class="chapter" id="r5" style="--c:#f85149"><div class="commit"><span class="dot"></span><code>fix/dobre-praktyki</code></div>
+<h1>5. Dobre praktyki i najczęstsze błędy</h1>
+<h2 id="s25">5.1. Jak pisać dobre opisy commitów</h2>
+<p>Historia commitów to dziennik projektu. Za pół roku Ty lub ktoś z zespołu będzie szukać w niej odpowiedzi na pytanie <em>„dlaczego to tak działa?”</em>. Dobre opisy oszczędzają godziny.</p>
+<p><strong>Zasady (zgodne z rekomendacjami <em>Pro Git</em>):</strong></p>
+<ol>
+<li><strong>Pierwsza linia (temat):</strong> do ok. <strong>50 znaków</strong>, zwięzłe podsumowanie zmiany.</li>
+<li><strong>Tryb rozkazujący:</strong> „Dodaj”, „Popraw”, „Usuń” (ang. <em>Add</em>, <em>Fix</em>, <em>Remove</em>) – tak, jakbyś wydawał polecenie kodowi. Konwencja: commit opisuje, <em>co zrobi</em>, gdy zostanie zastosowany.</li>
+<li><strong>Bez kropki</strong> na końcu tematu (powszechna konwencja społeczności Gita).</li>
+<li><strong>Pusta linia</strong> między tematem a treścią.</li>
+<li><strong>Treść</strong> (opcjonalna) zawijana na ok. <strong>72 znakach</strong>: <em>dlaczego</em> zmiana była potrzebna i <em>czym</em> różni się od poprzedniego zachowania.</li>
+<li><strong>Jeden commit = jedna logiczna zmiana.</strong> Nie mieszaj poprawki błędu z refaktoryzacją i zmianą formatowania.</li>
+<li><strong>Jeden język w całym projekcie</strong> – w projektach otwartych zwykle angielski.</li>
+</ol>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>✗ Źle</th>
+<th>✓ Dobrze</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>poprawki</code></td>
+<td><code>Popraw walidację e-maila w formularzu rejestracji</code></td>
+</tr>
+<tr>
+<td><code>wip</code></td>
+<td><code>Dodaj szkielet modułu płatności</code></td>
+</tr>
+<tr>
+<td><code>asdf</code></td>
+<td><code>Usuń nieużywaną zależność lodash</code></td>
+</tr>
+<tr>
+<td><code>zmiany z piątku</code></td>
+<td><code>Zaktualizuj instrukcję instalacji dla Windows</code></td>
+</tr>
+<tr>
+<td><code>fix</code></td>
+<td><code>fix: zapobiegaj podwójnemu wysłaniu zamówienia</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Wzór pełnego opisu:</strong></p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-text">Popraw zaokrąglanie kwot w koszyku
+
+Kwoty były zaokrąglane po zsumowaniu pozycji, co przy dużej liczbie
+produktów dawało różnicę 1 gr względem faktury. Teraz każda pozycja
+jest zaokrąglana osobno, zgodnie z wymaganiami księgowości.
+
+Fixes #128
+</code></pre></div>
+<h3>Conventional Commits</h3>
+<p>Wiele zespołów stosuje konwencję <strong>Conventional Commits</strong> – prefiks określa typ zmiany, co pozwala automatycznie generować listę zmian (<em>changelog</em>) i numerować wersje:</p>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Prefiks</th>
+<th>Znaczenie</th>
+<th>Przykład</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>feat:</code></td>
+<td>nowa funkcja</td>
+<td><code>feat: dodaj logowanie przez Google</code></td>
+</tr>
+<tr>
+<td><code>fix:</code></td>
+<td>poprawka błędu</td>
+<td><code>fix: popraw sortowanie po dacie</code></td>
+</tr>
+<tr>
+<td><code>docs:</code></td>
+<td>dokumentacja</td>
+<td><code>docs: uzupełnij README o konfigurację</code></td>
+</tr>
+<tr>
+<td><code>refactor:</code></td>
+<td>zmiana kodu bez zmiany działania</td>
+<td><code>refactor: wydziel klasę PaymentService</code></td>
+</tr>
+<tr>
+<td><code>test:</code></td>
+<td>testy</td>
+<td><code>test: dodaj testy koszyka</code></td>
+</tr>
+<tr>
+<td><code>chore:</code></td>
+<td>prace porządkowe, zależności</td>
+<td><code>chore: zaktualizuj zależności</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> Zrób commit z <code>git commit</code> (bez <code>-m</code>) – otworzy się edytor, w którym łatwiej napisać temat i treść. Edytor ustawisz poleceniem, np. <code>git config --global core.editor "code --wait"</code>.</p>
+</div>
+<h2 id="s26">5.2. Czego NIGDY nie wrzucać do repozytorium</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Kategoria</th>
+<th>Przykłady</th>
+<th>Zamiast tego</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sekrety</strong></td>
+<td>hasła, klucze API, tokeny, klucze prywatne SSH/SSL, dane dostępowe do baz</td>
+<td>plik <code>.env</code> w <code>.gitignore</code> + <code>.env.example</code> bez wartości; <em>GitHub Secrets</em> w Actions; menedżer sekretów</td>
+</tr>
+<tr>
+<td><strong>Dane osobowe</strong></td>
+<td>bazy klientów, PESEL-e, zrzuty z produkcji</td>
+<td>dane testowe / zanonimizowane (pamiętaj o RODO)</td>
+</tr>
+<tr>
+<td><strong>Zależności</strong></td>
+<td><code>node_modules/</code>, <code>venv/</code>, <code>vendor/</code></td>
+<td>plik manifestu (<code>package.json</code>, <code>requirements.txt</code>) + lockfile</td>
+</tr>
+<tr>
+<td><strong>Wyniki kompilacji</strong></td>
+<td><code>dist/</code>, <code>build/</code>, <code>*.exe</code>, <code>*.class</code></td>
+<td>budowanie w CI (GitHub Actions), publikacja w <em>Releases</em></td>
+</tr>
+<tr>
+<td><strong>Duże pliki binarne</strong></td>
+<td>wideo, zestawy danych, archiwa</td>
+<td>Git LFS lub zewnętrzny magazyn (patrz rozdz. 7)</td>
+</tr>
+<tr>
+<td><strong>Pliki lokalne</strong></td>
+<td><code>.DS_Store</code>, <code>.idea/</code>, logi, cache</td>
+<td>globalny <code>.gitignore</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash"># .env  (w .gitignore – NIGDY nie commitujesz)
+STRIPE_API_KEY=sk_live_51Hx...prawdziwy_klucz
+
+# .env.example  (commitujesz – szablon dla zespołu)
+STRIPE_API_KEY=
+</code></pre></div>
+<h3>Ochrona po stronie GitHuba</h3>
+<ul>
+<li><strong>Push protection (ochrona wypychania)</strong> – GitHub skanuje wysyłane commity pod kątem znanych formatów sekretów (np. klucze AWS, tokeny GitHub, Stripe) i <strong>blokuje <code>git push</code></strong>, jeśli coś znajdzie. Działa na dwóch poziomach:</li>
+<li><strong>push protection dla użytkowników</strong> – ustawienie Twojego konta, <strong>domyślnie włączone</strong>, blokuje wypchnięcie sekretu do <strong>repozytoriów publicznych</strong>;</li>
+<li><strong>push protection repozytorium</strong> – domyślnie wyłączona; włącza ją właściciel/administrator w <em>Settings → Advanced Security</em> (wymaga GitHub Secret Protection w repo prywatnych).
+  Osoba z prawem zapisu może pominąć blokadę, podając powód – nie rób tego dla prawdziwych sekretów.</li>
+<li><strong>Secret scanning</strong> – w repozytoriach publicznych działa automatycznie i bezpłatnie, skanując całą historię wszystkich gałęzi; alerty znajdziesz w zakładce <strong>Security &amp; quality</strong>.</li>
+<li><strong>Dependabot</strong> – <em>Dependabot alerts</em> ostrzegają o podatnych zależnościach; automatyczne PR-y z poprawkami to osobna funkcja <em>Dependabot security updates</em>, którą trzeba włączyć oddzielnie.</li>
+</ul>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/WŁAŚCICIEL/REPO/settings/security_analysis</span></div><figcaption>Rys. 5.1 – Ustawienia bezpieczeństwa kodu w repozytorium</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/5-1.jpg" alt="Zrzut ekranu GitHub – rysunek 5.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Repozytorium prywatne w planie Free – sekcje Secret Protection i Code scanning pojawiają się w repozytoriach publicznych lub z licencją GitHub Advanced Security. Nazwy zamazane.</span></p>
+<p><strong>Co uchwycić:</strong> <code>https://github.com/WŁAŚCICIEL/REPO/settings/security_analysis</code> (w menu ustawień repo: pozycja <strong>Advanced Security</strong>).</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → menu ustawień repo, sekcja <strong>Security and quality</strong> z podświetloną pozycją <strong>Advanced Security</strong>.</li>
+<li><em>Prawa część</em> → sekcje z przyciskami <strong>Enable/Disable</strong>: <strong>Dependency graph</strong>, <strong>Dependabot alerts</strong>, <strong>Dependabot security updates</strong>, <strong>Code scanning</strong> (<em>Set up</em>), <strong>Secret Protection</strong> (z przyciskiem <em>Enable</em>) wraz z podopcją <strong>Push protection</strong>.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Dependabot alerts – powiadomienia o podatnych bibliotekach</li><li><b class="pin">2</b> Dependabot security updates – automatyczne PR-y z poprawkami</li><li><b class="pin">3</b> Advanced Security w menu (grupa Security and quality)</li><li><b class="pin">4</b> Dependency graph – mapa zależności (wymagana przez Dependabot)</li></ul>
+</div></figure><h3>Co zrobić, gdy sekret już wyciekł?</h3>
+<div class="warn">
+<p><strong>Uwaga – najważniejsza zasada:</strong> Jeśli sekret trafił do repozytorium publicznego <strong>choćby na kilka sekund</strong>, uznaj go za <strong>skompromitowany</strong>. Boty skanują GitHuba w czasie rzeczywistym. Usunięcie pliku kolejnym commitem <strong>nie wystarczy</strong> – sekret pozostaje w historii.</p>
+</div>
+<ol>
+<li><strong>Natychmiast unieważnij sekret</strong> (<em>revoke / rotate</em>) u dostawcy: wygeneruj nowy klucz API, zmień hasło, usuń token.</li>
+<li>Sprawdź logi dostawcy pod kątem nieautoryzowanego użycia.</li>
+<li>Dopiero potem rozważ wyczyszczenie historii narzędziem <code>git filter-repo</code> zgodnie z instrukcją GitHub Docs <em>Removing sensitive data from a repository</em> – to operacja zaawansowana, wymagająca nadpisania historii i koordynacji z zespołem. Pamiętaj, że sekret może przetrwać w forkach, cudzych klonach i referencjach Pull Requestów, a usunięcie widoków z pamięci podręcznej GitHuba wymaga kontaktu z GitHub Support – dlatego krok 1 jest najważniejszy.</li>
+</ol>
+<h2 id="s27">5.3. Najczęstsze błędy początkujących – ściągawka</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Błąd</th>
+<th>Objaw</th>
+<th>Jak naprawić / uniknąć</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Praca bezpośrednio na <code>main</code></td>
+<td>Konflikty, niesprawdzony kod w produkcji</td>
+<td>Zawsze gałąź + PR; włącz regułę ochrony gałęzi (w repo prywatnych wymaga planu Pro/Team/Enterprise)</td>
+</tr>
+<tr>
+<td>Ogromne commity „na koniec dnia”</td>
+<td>Nie da się zrobić przeglądu ani cofnąć jednej zmiany</td>
+<td>Małe, logiczne commity</td>
+</tr>
+<tr>
+<td><code>git add .</code> bez sprawdzenia</td>
+<td>Do repo trafiają śmieci i sekrety</td>
+<td>Najpierw <code>git status</code> i <code>git diff --staged</code></td>
+</tr>
+<tr>
+<td>Brak <code>git pull</code> przed pracą</td>
+<td>Odrzucony push, konflikty</td>
+<td>Zaczynaj dzień od <code>git pull</code></td>
+</tr>
+<tr>
+<td><code>git push --force</code> na wspólnej gałęzi</td>
+<td>Utrata pracy innych osób</td>
+<td>Nie rób tego; jeśli musisz – <code>--force-with-lease</code> i tylko na własnej gałęzi</td>
+</tr>
+<tr>
+<td>Zły e-mail w <code>git config</code></td>
+<td>Commity nie są przypisane do Twojego profilu</td>
+<td>Ustaw e-mail z konta GitHub lub adres noreply</td>
+</tr>
+<tr>
+<td>Commit do złej gałęzi (przed push)</td>
+<td>Zmiana nie tam, gdzie trzeba</td>
+<td><code>git branch nowa-galaz</code> → <code>git reset --hard HEAD~N</code> (N = liczba commitów do przeniesienia) → <code>git switch nowa-galaz</code>. Po push zamiast resetu użyj <code>git revert</code></td>
+</tr>
+<tr>
+<td>Literówka w ostatnim opisie</td>
+<td>Brzydka historia</td>
+<td><code>git commit --amend</code> – <strong>tylko</strong> jeśli jeszcze nie wypchnięto</td>
+</tr>
+<tr>
+<td>Pobranie ZIP zamiast klonu</td>
+<td>Brak historii, nie da się zrobić push</td>
+<td>Używaj <code>git clone</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3>Cofanie zmian – bezpieczne polecenia</h3>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-bash">git restore plik.txt            # porzuć zmiany NIEDODANE do poczekalni
+                                # (NIEODWRACALNE – tych zmian nie odzyskasz)
+git restore --staged plik.txt   # wyjmij plik z poczekalni (zmiany zostają)
+git commit --amend              # popraw ostatni commit (przed push!)
+git revert &lt;sha&gt;                # utwórz NOWY commit odwracający wskazany
+                                # – bezpieczne także po push
+                                # (dla commita scalającego: git revert -m 1 &lt;sha&gt;)
+</code></pre></div>
+<div class="tip">
+<p><strong>Wskazówka:</strong> W historii, która <strong>została już wypchnięta</strong> na GitHuba, używaj <code>git revert</code>, a nie <code>git reset</code>. <code>revert</code> dodaje nowy commit „odwracający” – nie przepisuje historii, więc nie psuje pracy innym.</p>
+</div>
+<h2 id="s28">5.4. Dobre praktyki zespołowe – lista kontrolna</h2>
+<ul>
+<li>☐ Gałąź <code>main</code> chroniona regułą (<em>branch protection rule / ruleset</em>): wymagany PR, min. 1 zatwierdzenie, przechodzące testy. Uwaga: w planie Free działa to tylko w repozytoriach publicznych; w prywatnych potrzebny jest plan Pro, Team lub Enterprise.</li>
+<li>☐ Plik <code>README.md</code> z instrukcją uruchomienia; <code>CONTRIBUTING.md</code> z zasadami współpracy.</li>
+<li>☐ Szablony zgłoszeń i PR (<code>.github/ISSUE_TEMPLATE/</code>, <code>.github/pull_request_template.md</code>).</li>
+<li>☐ Plik <code>CODEOWNERS</code> (w <code>.github/</code>, katalogu głównym lub <code>docs/</code>) – automatyczne przypisywanie recenzentów; właściciele kodu muszą mieć prawo zapisu (dostępność według planów jak przy ochronie gałęzi).</li>
+<li>☐ Plik <code>LICENSE</code> w projektach publicznych.</li>
+<li>☐ Automatyczne testy w GitHub Actions przy każdym PR.</li>
+<li>☐ Włączone Dependabot alerts i secret scanning z push protection.</li>
+<li>☐ 2FA wymagane w organizacji.</li>
+<li>☐ Małe PR-y (orientacyjnie do kilkuset zmienionych linii), przeglądane w ciągu doby.</li>
+</ul>
+<div class="sources">
+<p><strong>Źródła do rozdziału 5</strong></p>
+<ul>
+<li>Pro Git (PL) – 5.2 Wgrywanie zmian do projektu (wytyczne dot. commitów): <a href="https://git-scm.com/book/pl/v2/Rozproszony-Git-Wgrywanie-zmian-do-projektu">https://git-scm.com/book/pl/v2/Rozproszony-Git-Wgrywanie-zmian-do-projektu</a></li>
+<li>Pro Git (PL) – 2.4 Cofanie zmian: <a href="https://git-scm.com/book/pl/v2/Podstawy-Gita-Cofanie-zmian">https://git-scm.com/book/pl/v2/Podstawy-Gita-Cofanie-zmian</a></li>
+<li>GitHub Docs – <em>About push protection</em>: <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection">https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection</a></li>
+<li>GitHub Docs – <em>Enabling push protection for your repository</em>: <a href="https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection">https://docs.github.com/en/code-security/how-tos/secure-your-secrets/prevent-future-leaks/enable-push-protection</a></li>
+<li>GitHub Docs – <em>About secret scanning</em>: <a href="https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning">https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning</a></li>
+<li>GitHub Docs – <em>Removing sensitive data from a repository</em>: <a href="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository">https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository</a></li>
+<li>GitHub Docs – <em>About protected branches</em>: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches</a></li>
+<li>GitHub Docs – <em>About code owners</em>: <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners</a></li>
+<li>Conventional Commits 1.0.0 (PL): <a href="https://www.conventionalcommits.org/pl/v1.0.0/">https://www.conventionalcommits.org/pl/v1.0.0/</a></li>
+<li>Just Join IT – sekcje „Najczęstsze błędy początkujących” i „Dobre praktyki”: <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych</a></li>
+</ul>
+</div>
+</section><section class="chapter" id="r6" style="--c:#d29922"><div class="commit"><span class="dot"></span><code>docs/slowniczek</code></div>
+<h1>6. Słowniczek pojęć</h1>
+<p>GitHub nie ma polskiej wersji językowej, dlatego poniżej zebrano angielskie nazwy z interfejsu wraz z polskimi odpowiednikami i krótkim wyjaśnieniem. Kolumna „Po polsku” podaje określenia spotykane w polskich materiałach (<em>Pro Git</em>, Microsoft Learn) oraz w żargonie zespołów („commitować”, „pushować”).</p>
+<div class="glossary"><input id="gq" type="search" placeholder="Filtruj słowniczek, np. merge, gałąź, token" aria-label="Filtruj słowniczek">
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Termin (UI)</th>
+<th>Po polsku</th>
+<th>Wyjaśnienie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Account</strong></td>
+<td>konto</td>
+<td>Konto osobiste (<em>personal</em>), organizacji (<em>organization</em>) lub korporacyjne (<em>enterprise</em>)</td>
+</tr>
+<tr>
+<td><strong>Actions</strong></td>
+<td>akcje, automatyzacja</td>
+<td>Wbudowany system CI/CD uruchamiający przepływy pracy (<em>workflows</em>)</td>
+</tr>
+<tr>
+<td><strong>Archive (repository)</strong></td>
+<td>archiwizacja</td>
+<td>Zamrożenie repo w trybie tylko do odczytu</td>
+</tr>
+<tr>
+<td><strong>Artifact</strong></td>
+<td>artefakt</td>
+<td>Plik wynikowy przepływu Actions (np. zbudowana aplikacja, raport)</td>
+</tr>
+<tr>
+<td><strong>Assignee</strong></td>
+<td>osoba przypisana</td>
+<td>Odpowiedzialny za zgłoszenie lub PR</td>
+</tr>
+<tr>
+<td><strong>Base / Compare</strong></td>
+<td>gałąź bazowa / porównywana</td>
+<td>W PR: <em>do</em> której gałęzi i <em>z</em> której scalamy zmiany</td>
+</tr>
+<tr>
+<td><strong>Blame</strong></td>
+<td>adnotacje autorstwa</td>
+<td>Widok pokazujący, kto i kiedy zmienił każdą linię</td>
+</tr>
+<tr>
+<td><strong>Branch</strong></td>
+<td>gałąź</td>
+<td>Niezależna linia rozwoju projektu</td>
+</tr>
+<tr>
+<td><strong>Branch protection rule / Ruleset</strong></td>
+<td>reguła ochrony gałęzi / zestaw reguł</td>
+<td>Wymogi przed scaleniem: PR, przeglądy, testy</td>
+</tr>
+<tr>
+<td><strong>Checks</strong></td>
+<td>testy, sprawdzenia</td>
+<td>Automatyczne weryfikacje widoczne w PR</td>
+</tr>
+<tr>
+<td><strong>Clone</strong></td>
+<td>klonowanie, klon</td>
+<td>Pobranie pełnej kopii repo z historią</td>
+</tr>
+<tr>
+<td><strong>Codespace</strong></td>
+<td>środowisko w chmurze</td>
+<td>Edytor VS Code z maszyną wirtualną w przeglądarce</td>
+</tr>
+<tr>
+<td><strong>CODEOWNERS</strong></td>
+<td>właściciele kodu</td>
+<td>Plik przypisujący recenzentów do części repo</td>
+</tr>
+<tr>
+<td><strong>Collaborator</strong></td>
+<td>współpracownik</td>
+<td>Osoba z dostępem do repo osobistego</td>
+</tr>
+<tr>
+<td><strong>Commit</strong></td>
+<td>zatwierdzenie (zmian), commit</td>
+<td>Migawka stanu projektu z opisem, autorem i datą</td>
+</tr>
+<tr>
+<td><strong>Commit message</strong></td>
+<td>opis commita</td>
+<td>Tekst wyjaśniający zmianę</td>
+</tr>
+<tr>
+<td><strong>Conflict (merge conflict)</strong></td>
+<td>konflikt scalania</td>
+<td>Sprzeczne zmiany w tym samym fragmencie pliku</td>
+</tr>
+<tr>
+<td><strong>Contributor</strong></td>
+<td>współtwórca</td>
+<td>Osoba, której commity trafiły do projektu</td>
+</tr>
+<tr>
+<td><strong>Copilot</strong></td>
+<td>asystent AI</td>
+<td>Asystent programisty oparty na modelach językowych</td>
+</tr>
+<tr>
+<td><strong>Default branch</strong></td>
+<td>gałąź domyślna</td>
+<td>Główna gałąź repo, zwykle <code>main</code></td>
+</tr>
+<tr>
+<td><strong>Dependabot</strong></td>
+<td>–</td>
+<td>Bot ostrzegający o podatnych zależnościach i aktualizujący je</td>
+</tr>
+<tr>
+<td><strong>Diff</strong></td>
+<td>różnice</td>
+<td>Zestawienie linii dodanych i usuniętych</td>
+</tr>
+<tr>
+<td><strong>Discussions</strong></td>
+<td>dyskusje</td>
+<td>Forum społeczności w repozytorium</td>
+</tr>
+<tr>
+<td><strong>Draft pull request</strong></td>
+<td>szkic PR</td>
+<td>PR oznaczony jako „praca w toku”, nie do scalenia</td>
+</tr>
+<tr>
+<td><strong>Fetch</strong></td>
+<td>pobranie</td>
+<td>Ściągnięcie nowych commitów i aktualizacja gałęzi <code>origin/*</code> bez scalania</td>
+</tr>
+<tr>
+<td><strong>Fork</strong></td>
+<td>rozwidlenie, fork</td>
+<td>Kopia cudzego repo na Twoim koncie</td>
+</tr>
+<tr>
+<td><strong>Gist</strong></td>
+<td>gist</td>
+<td>Mały fragment kodu lub notatka do udostępnienia</td>
+</tr>
+<tr>
+<td><strong>.gitignore</strong></td>
+<td>–</td>
+<td>Lista plików ignorowanych przez Gita</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>–</td>
+<td>Zwykle wskazuje bieżącą gałąź (a przez nią jej ostatni commit); w stanie <em>detached HEAD</em> – bezpośrednio commit</td>
+</tr>
+<tr>
+<td><strong>Issue</strong></td>
+<td>zgłoszenie, problem</td>
+<td>Błąd, pomysł lub zadanie do zrobienia</td>
+</tr>
+<tr>
+<td><strong>Label</strong></td>
+<td>etykieta</td>
+<td>Kolorowy znacznik do kategoryzacji zgłoszeń i PR</td>
+</tr>
+<tr>
+<td><strong>License</strong></td>
+<td>licencja</td>
+<td>Warunki, na jakich inni mogą używać kodu</td>
+</tr>
+<tr>
+<td><strong>Main / master</strong></td>
+<td>gałąź główna</td>
+<td>Nazwa gałęzi domyślnej (<code>master</code> w starszych repo)</td>
+</tr>
+<tr>
+<td><strong>Merge</strong></td>
+<td>scalenie</td>
+<td>Połączenie zmian z dwóch gałęzi</td>
+</tr>
+<tr>
+<td><strong>Milestone</strong></td>
+<td>kamień milowy</td>
+<td>Grupa zgłoszeń/PR z terminem, np. wersja 1.0</td>
+</tr>
+<tr>
+<td><strong>Notifications</strong></td>
+<td>powiadomienia</td>
+<td>Informacje o aktywności w obserwowanych repo</td>
+</tr>
+<tr>
+<td><strong>Organization</strong></td>
+<td>organizacja</td>
+<td>Konto współdzielone przez zespół lub firmę</td>
+</tr>
+<tr>
+<td><strong>Origin</strong></td>
+<td>–</td>
+<td>Domyślna nazwa zdalnego repozytorium, z którego klonowano</td>
+</tr>
+<tr>
+<td><strong>Packages</strong></td>
+<td>pakiety</td>
+<td>Rejestr pakietów (npm, Docker, Maven itp.)</td>
+</tr>
+<tr>
+<td><strong>Pages</strong></td>
+<td>–</td>
+<td>Darmowy hosting stron statycznych z repozytorium</td>
+</tr>
+<tr>
+<td><strong>Personal access token (PAT)</strong></td>
+<td>osobisty token dostępu</td>
+<td>Zamiennik hasła dla Gita i API</td>
+</tr>
+<tr>
+<td><strong>Pull</strong></td>
+<td>pobranie i scalenie</td>
+<td><code>fetch</code> + scalenie (lub <em>rebase</em>, zależnie od konfiguracji)</td>
+</tr>
+<tr>
+<td><strong>Pull request (PR)</strong></td>
+<td>żądanie scalenia / żądanie ściągnięcia</td>
+<td>Propozycja włączenia zmian, miejsce przeglądu kodu</td>
+</tr>
+<tr>
+<td><strong>Push</strong></td>
+<td>wypchnięcie, wysłanie</td>
+<td>Wysłanie lokalnych commitów na GitHuba</td>
+</tr>
+<tr>
+<td><strong>Push protection</strong></td>
+<td>ochrona wypychania</td>
+<td>Blokada push zawierającego wykryty sekret (dla użytkowników domyślnie włączona przy repo publicznych; na poziomie repo włączana ręcznie)</td>
+</tr>
+<tr>
+<td><strong>README</strong></td>
+<td>plik „przeczytaj mnie”</td>
+<td>Opis projektu wyświetlany na stronie repo</td>
+</tr>
+<tr>
+<td><strong>Rebase</strong></td>
+<td>zmiana bazy</td>
+<td>Przeniesienie commitów na nowy punkt startowy</td>
+</tr>
+<tr>
+<td><strong>Release</strong></td>
+<td>wydanie</td>
+<td>Oznaczona wersja z opisem i plikami do pobrania</td>
+</tr>
+<tr>
+<td><strong>Remote</strong></td>
+<td>repozytorium zdalne</td>
+<td>Kopia repo na serwerze (np. GitHub)</td>
+</tr>
+<tr>
+<td><strong>Repository (repo)</strong></td>
+<td>repozytorium</td>
+<td>Projekt wraz z pełną historią zmian</td>
+</tr>
+<tr>
+<td><strong>Request changes</strong></td>
+<td>żądanie zmian</td>
+<td>Decyzja recenzenta blokująca scalenie</td>
+</tr>
+<tr>
+<td><strong>Review / Reviewer</strong></td>
+<td>przegląd / recenzent</td>
+<td>Ocena kodu w PR przez inną osobę</td>
+</tr>
+<tr>
+<td><strong>Revert</strong></td>
+<td>odwrócenie</td>
+<td>Nowy commit cofający zmiany wskazanego commita</td>
+</tr>
+<tr>
+<td><strong>Runner</strong></td>
+<td>maszyna wykonawcza</td>
+<td>Serwer uruchamiający zadania Actions</td>
+</tr>
+<tr>
+<td><strong>Secret</strong></td>
+<td>sekret</td>
+<td>Zaszyfrowana zmienna (np. klucz API) dla Actions</td>
+</tr>
+<tr>
+<td><strong>Squash</strong></td>
+<td>spłaszczenie</td>
+<td>Połączenie wielu commitów w jeden</td>
+</tr>
+<tr>
+<td><strong>SSH key</strong></td>
+<td>klucz SSH</td>
+<td>Para kluczy do uwierzytelniania bez hasła</td>
+</tr>
+<tr>
+<td><strong>Staging area / index</strong></td>
+<td>poczekalnia, przechowalnia</td>
+<td>Stan plików, który trafi do najbliższego commita</td>
+</tr>
+<tr>
+<td><strong>Star</strong></td>
+<td>gwiazdka</td>
+<td>Zakładka i wyraz uznania dla repozytorium</td>
+</tr>
+<tr>
+<td><strong>Tag</strong></td>
+<td>znacznik, etykieta wersji</td>
+<td>Oznaczenie commita, np. <code>v1.0.0</code>; w przeciwieństwie do gałęzi nie przesuwa się z nowymi commitami. <code>git push</code> domyślnie nie wysyła tagów (<code>git push origin v1.0.0</code> lub <code>--tags</code>)</td>
+</tr>
+<tr>
+<td><strong>Upstream</strong></td>
+<td>repozytorium źródłowe / gałąź śledzona</td>
+<td>(1) Zwyczajowa nazwa zdalnego repo, z którego zrobiono fork; (2) gałąź zdalna śledzona przez lokalną, ustawiana przez <code>git push -u</code></td>
+</tr>
+<tr>
+<td><strong>Visibility (Public/Private/Internal)</strong></td>
+<td>widoczność</td>
+<td>Kto może oglądać repozytorium</td>
+</tr>
+<tr>
+<td><strong>Watch</strong></td>
+<td>obserwowanie</td>
+<td>Subskrypcja powiadomień o aktywności w repo</td>
+</tr>
+<tr>
+<td><strong>Webhook</strong></td>
+<td>–</td>
+<td>Automatyczne powiadomienie innej usługi o zdarzeniu</td>
+</tr>
+<tr>
+<td><strong>Wiki</strong></td>
+<td>–</td>
+<td>Dokumentacja projektu w formie stron</td>
+</tr>
+<tr>
+<td><strong>Workflow</strong></td>
+<td>przepływ pracy</td>
+<td>Plik YAML w <code>.github/workflows/</code> opisujący automatyzację</td>
+</tr>
+<tr>
+<td><strong>Working directory / tree</strong></td>
+<td>katalog roboczy</td>
+<td>Pliki projektu, nad którymi pracujesz</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+<h3>Najczęstsze komunikaty interfejsu</h3>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Komunikat</th>
+<th>Znaczenie</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>This branch is 3 commits ahead of, 2 commits behind main</em></td>
+<td>Gałąź ma 3 commity, których nie ma w main, i brakuje jej 2 z main</td>
+</tr>
+<tr>
+<td><em>Able to merge</em></td>
+<td>Brak konfliktów – można scalić</td>
+</tr>
+<tr>
+<td><em>This branch has conflicts that must be resolved</em></td>
+<td>Trzeba rozwiązać konflikty przed scaleniem</td>
+</tr>
+<tr>
+<td><em>Review required</em></td>
+<td>Wymagany przegląd przed scaleniem</td>
+</tr>
+<tr>
+<td><em>All checks have passed</em></td>
+<td>Wszystkie testy przeszły</td>
+</tr>
+<tr>
+<td><em>Some checks were not successful</em></td>
+<td>Część testów nie przeszła – sprawdź szczegóły</td>
+</tr>
+<tr>
+<td><em>Merging is blocked</em></td>
+<td>Scalenie blokuje reguła ochrony gałęzi</td>
+</tr>
+<tr>
+<td><em>had recent pushes</em></td>
+<td>Właśnie wypchnięto gałąź – można otworzyć PR</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 6</strong></p>
+<ul>
+<li>GitHub Docs – <em>GitHub glossary</em>: <a href="https://docs.github.com/en/get-started/learning-about-github/github-glossary">https://docs.github.com/en/get-started/learning-about-github/github-glossary</a></li>
+<li>Pro Git (PL) – spis treści (polska terminologia w rozdz. 1–5): <a href="https://git-scm.com/book/pl/v2">https://git-scm.com/book/pl/v2</a></li>
+<li>Microsoft Learn (PL) – ścieżka <em>GitHub Foundations</em>, część 1: <a href="https://learn.microsoft.com/pl-pl/training/paths/github-foundations/">https://learn.microsoft.com/pl-pl/training/paths/github-foundations/</a></li>
+<li>Just Join IT – przewodnik dla początkujących: <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych</a></li>
+</ul>
+</div>
+</section>
+<section class="chapter" id="r7" style="--c:#39c5cf"><div class="commit"><span class="dot"></span><code>chore/koszty</code></div>
+<h1>7. Oszczędzanie zasobów w planach Free i płatnych</h1>
+<p>Sam hosting kodu na GitHubie jest darmowy, ale kilka usług ma <strong>miesięczne limity</strong>: minuty GitHub Actions, przestrzeń na artefakty i pakiety, Git LFS, Codespaces i Copilot. Po ich przekroczeniu usługa zatrzymuje się (plan Free bez metody płatności) albo generuje koszty. Ten rozdział pokazuje, ile dostajesz i jak tego nie marnować.</p>
+<div class="note">
+<p><strong>Uwaga:</strong> Limity i ceny zmieniają się. Dane w tabeli pochodzą z GitHub Docs (stan na grudzień 2026). Przed decyzjami zakupowymi sprawdź strony <em>GitHub's plans</em> i <em>Billing</em> podane w źródłach.</p>
+</div>
+<h2 id="s29">7.1. Co jest w cenie – zestawienie (konta i organizacje)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Zasób (miesięcznie)</th>
+<th>Free</th>
+<th>Pro (osobiste)</th>
+<th>Team (organizacje)</th>
+<th>Enterprise Cloud</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cena planu</td>
+<td>0 USD</td>
+<td>płatny</td>
+<td>4 USD / użytkownika</td>
+<td>21 USD / użytkownika</td>
+</tr>
+<tr>
+<td><strong>Actions – repo publiczne</strong> (standardowe runnery)</td>
+<td>bez limitu</td>
+<td>bez limitu</td>
+<td>bez limitu</td>
+<td>bez limitu</td>
+</tr>
+<tr>
+<td><strong>Actions – repo prywatne</strong> (kwota w cenie)</td>
+<td>12 USD ≈ 2000 min Linux</td>
+<td>18 USD ≈ 3000 min</td>
+<td>18 USD ≈ 3000 min</td>
+<td>300 USD ≈ 50 000 min</td>
+</tr>
+<tr>
+<td>Magazyn artefaktów Actions</td>
+<td>500 MB</td>
+<td>1 GB</td>
+<td>2 GB</td>
+<td>50 GB</td>
+</tr>
+<tr>
+<td>Cache Actions (na repozytorium)</td>
+<td>10 GB</td>
+<td>10 GB</td>
+<td>10 GB</td>
+<td>10 GB</td>
+</tr>
+<tr>
+<td>GitHub Packages (magazyn)</td>
+<td>500 MB</td>
+<td>2 GB</td>
+<td>2 GB</td>
+<td>50 GB</td>
+</tr>
+<tr>
+<td>Git LFS (magazyn / transfer)</td>
+<td>10 GiB / 10 GiB</td>
+<td>10 GiB / 10 GiB</td>
+<td>250 GiB / 250 GiB</td>
+<td>250 GiB / 250 GiB</td>
+</tr>
+<tr>
+<td>Codespaces</td>
+<td>120 godz. rdzeniowych + 15 GB</td>
+<td>180 godz. rdzeniowych + 20 GB</td>
+<td>brak puli darmowej</td>
+<td>brak puli darmowej</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ważne zasady rozliczeń:</p>
+<ul>
+<li><strong>Limit Actions jest kwotą w dolarach</strong>, a nie liczbą minut. Minuty na różnych systemach kosztują różnie: Linux 2-rdzeniowy ok. 0,006 USD/min, Windows 0,010 USD/min, <strong>macOS 0,062 USD/min</strong> (ok. 10× drożej niż Linux). Najtańszy jest 1-rdzeniowy Linux (0,002 USD/min).</li>
+<li>Standardowe runnery w <strong>repozytoriach publicznych</strong> nie zużywają limitu. Większe runnery (<em>larger runners</em>) są płatne także w repo publicznych.</li>
+<li><strong>Self-hosted runners</strong> (własne maszyny) nie zużywają limitu Actions. GitHub zapowiedział opłatę platformową 0,002 USD/min za takie runnery od marca 2026 r., ale ją odłożył – sprawdź aktualny stan przed planowaniem.</li>
+<li><strong>Codespaces</strong> mają darmową pulę tylko na <strong>kontach osobistych</strong>. Godzina rdzeniowa = godzina pracy × liczba rdzeni, więc 120 godz. rdzeniowych to 60 godz. na maszynie 2-rdzeniowej lub tylko 30 godz. na 4-rdzeniowej.</li>
+<li>Limity <strong>nie przechodzą</strong> na kolejny miesiąc.</li>
+<li>Transfer Git LFS liczy się do konta <strong>właściciela repozytorium</strong> – także pobrania przez GitHub Actions i forki.</li>
+</ul>
+<h2 id="s30">7.2. Kontrola wydatków – budżety i raporty</h2>
+<p>Zanim zaczniesz optymalizować, sprawdź, co zużywa limity.</p>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/settings/billing/usage</span></div><figcaption>Rys. 7.1 – Zużycie i budżety (Billing and licensing)</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/7-1.jpg" alt="Zrzut ekranu GitHub – rysunek 7.1 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Nazwa konta, liczba repozytoriów i wykres zużycia zamazane. Podmenu Billing and licensing: Overview, Usage, AI usage, Budgets and alerts, Licensing, Payment information, Payment history, Additional billing details, Education benefits.</span></p>
+<p><strong>Co uchwycić:</strong> (a) <code>https://github.com/settings/billing/usage</code> – wykres zużycia; (b) stronę <strong>Budgets and alerts</strong> z formularzem nowego budżetu. Dla organizacji: <code>https://github.com/organizations/NAZWA/settings/billing</code>.</p>
+<p><strong>Mapa układu:</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → menu ustawień, w grupie <strong>Access</strong> rozwinięte <strong>Billing and licensing</strong>: <em>Overview, Usage, Premium request analytics, Budgets and alerts, Licensing, Payment information, Payment history</em>.</li>
+<li><em>Prawa część (Usage / Metered usage)</em> → pole filtra, przełączniki <strong>Group</strong> (produkt, repozytorium, SKU) i <strong>Time Frame</strong>; wykres zużycia; tabela kosztów z podziałem na produkty: <em>Actions, Codespaces, Packages, Git LFS, Copilot</em>; przycisk <strong>Get usage report</strong> (raport wysyłany e-mailem).</li>
+<li><em>Budgets and alerts</em> → lista budżetów i przycisk <strong>New budget</strong>; w formularzu: <strong>Budget Type</strong> (<em>Product-level / SKU-level / Bundled AI credits budget</em>), produkt lub SKU, <strong>Budget scope</strong> (konto, organizacja, repozytorium, centrum kosztów), kwota, pole <strong>Stop usage when budget limit is reached</strong> (lub <em>Limit usage…</em>), <strong>Receive budget threshold alerts</strong> (75%, 90%, 100%), dla organizacji <strong>Alert Recipients</strong>; zapis przyciskiem <strong>Create budget</strong>.</li>
+<li>Listę pozycji podmenu <em>Billing and licensing</em> porównaj z aktualnym UI przed wykonaniem zrzutu.</li>
+</ul>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Usage – zużycie produktów płatnych</li><li><b class="pin">2</b> Group by – grupowanie po produkcie, repozytorium, SKU</li><li><b class="pin">3</b> Budgets and alerts – budżety i alerty wydatków</li><li><b class="pin">4</b> Get usage report – raport wysyłany e-mailem</li><li><b class="pin">5</b> Timeframe – zakres czasu</li></ul>
+</div></figure><div class="tip">
+<p><strong>Wskazówka:</strong> W planie Free <strong>bez podpiętej karty</strong> nie zapłacisz za nadwyżkę – po wyczerpaniu puli usługa (np. Actions w repo prywatnych) po prostu staje do początku następnego cyklu. Gdy dodasz metodę płatności, <strong>od razu ustaw budżety z blokadą</strong> dla Actions, Codespaces, Packages i LFS.</p>
+</div>
+<h2 id="s31">7.3. GitHub Actions – jak zużywać mniej minut</h2>
+<div class="note">
+<p><strong>Uwaga:</strong> Wersje akcji (<code>@v6</code>, <code>@v7</code>) podano według stanu z grudnia 2026 r. Przed użyciem sprawdź aktualną wersję główną na stronie repozytorium akcji (np. <code>github.com/actions/setup-node</code>).</p>
+</div>
+<p><strong>1. Uruchamiaj tylko to, co potrzebne</strong> – filtry gałęzi i ścieżek:</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-yaml">on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - &quot;**.md&quot;
+      - &quot;docs/**&quot;
+  pull_request:
+    paths:
+      - &quot;src/**&quot;
+      - &quot;package*.json&quot;
+</code></pre></div>
+<div class="warn">
+<p><strong>Uwaga:</strong> Jeśli workflow pominięty przez filtr ścieżek jest <strong>wymaganym testem</strong> (<em>required status check</em>) w ochronie gałęzi, PR utknie w stanie <em>Expected / Waiting</em> i nie da się go scalić. Filtry <code>paths</code> nie działają też przy wypychaniu tagów.</p>
+</div>
+<p><strong>2. Anuluj przestarzałe przebiegi</strong>, gdy ktoś wypchnie nowy commit do tego samego PR (warunek chroni przebiegi na <code>main</code>, np. wdrożenia, przed anulowaniem):</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-yaml">concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+</code></pre></div>
+<p><strong>3. Ustaw limit czasu</strong>, by zawieszone zadanie nie „zjadło” 6 godzin (domyślny limit zadania):</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-yaml">jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+</code></pre></div>
+<p><strong>4. Buforuj zależności</strong> (cache) – zamiast pobierać je przy każdym uruchomieniu. Akcje <code>setup-*</code> zapisują globalny cache menedżera pakietów (np. <code>~/.npm</code>), a nie <code>node_modules</code>:</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-yaml">      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm   # npm: od v6 włączany automatycznie; yarn/pnpm: wymagają cache:
+      - run: npm ci
+</code></pre></div>
+<p><strong>5. Wybieraj tani system.</strong> Uruchamiaj na <code>ubuntu-latest</code>, chyba że naprawdę musisz testować na Windows lub macOS. Testy macOS ograniczaj do gałęzi <code>main</code> lub wydań.</p>
+<p><strong>6. Szybkie sprawdzenia najpierw.</strong> Lint i testy jednostkowe w osobnym, krótkim zadaniu; ciężkie testy E2E uruchamiaj tylko wtedy, gdy szybkie przejdą (<code>needs: lint</code>).</p>
+<p><strong>7. Odchudzaj macierze.</strong> Macierz 3 systemy × 4 wersje języka = 12 zadań na każdy push. W PR testuj jedną konfigurację, pełną macierz uruchamiaj na <code>main</code> lub wg harmonogramu.</p>
+<p><strong>8. Uważaj na harmonogramy.</strong> Zadanie <code>schedule</code> co 5 minut to ok. 8640 uruchomień miesięcznie. Ustaw rozsądną częstotliwość i dodaj <code>workflow_dispatch</code>, by uruchamiać ręcznie.</p>
+<p><strong>9. Skracaj przechowywanie artefaktów</strong> – domyślnie są trzymane 90 dni (zakres 1–90 dni, w repo prywatnych do 400) i zajmują wspólny magazyn z Packages:</p>
+<div class="code"><button class="cp" type="button">Kopiuj</button><pre><code class="language-yaml">      - uses: actions/upload-artifact@v7
+        with:
+          name: raport-testow
+          path: coverage/
+          retention-days: 5
+</code></pre></div>
+<p>Domyślny czas przechowywania ustawisz też w <em>Settings → Actions → General</em>, sekcja <strong>Check, workflow run, status, artifact and log retention</strong> (przycisk <strong>Save</strong>) – nowy okres dotyczy tylko nowych artefaktów i logów. Nieużywane przez 7 dni wpisy cache są usuwane automatycznie. Cache usuniesz ręcznie w zakładce <strong>Actions</strong> → lewy pasek, sekcja <strong>Management</strong> → <strong>Caches</strong>, a artefakty – na stronie konkretnego przebiegu.</p>
+<div class="warn">
+<p><strong>Uwaga – self-hosted runner w repo publicznym:</strong> własna maszyna oszczędza minuty, ale w <strong>repozytorium publicznym</strong> każdy może otworzyć PR z kodem, który wykona się na Twoim serwerze. GitHub odradza używanie self-hosted runnerów w repozytoriach publicznych.</p>
+</div>
+<h2 id="s32">7.4. Codespaces – nie płać za bezczynność</h2>
+<ul>
+<li><strong>Zatrzymuj codespace</strong> po pracy (<em>Stop codespace</em>) – zatrzymany nie zużywa mocy obliczeniowej, tylko miejsce.</li>
+<li><strong>Skróć limit bezczynności</strong> (<em>Default idle timeout</em>, zakres 5–240 min, domyślnie 30) w <em>Settings → Code, planning, and automation → Codespaces</em> – np. do 10–15 minut.</li>
+<li><strong>Skróć okres przechowywania</strong> (<em>Default retention period</em>, 0–30 dni, domyślnie 30) – zatrzymane codespace'y są automatycznie usuwane po tym czasie (chyba że użyjesz opcji <em>Keep codespace</em>).</li>
+<li><strong>Usuwaj nieużywane</strong> codespace'y na stronie <code>https://github.com/codespaces</code> – każdy zajmuje miejsce w puli GB.</li>
+<li><strong>Wybieraj najmniejszą maszynę</strong> (2 rdzenie) – 4 rdzenie zużywają pulę dwa razy szybciej.</li>
+<li><strong>Prebuilds</strong> (wstępnie zbudowane obrazy) przyspieszają start, ale zużywają minuty Actions i miejsce – włączaj je tylko dla często używanych gałęzi.</li>
+<li>Do szybkich poprawek używaj <strong>github.dev</strong> (klawisz <code>.</code>) – działa w przeglądarce i <strong>nie zużywa</strong> limitu Codespaces.</li>
+</ul>
+<figure class="shot has"><div class="bar"><span class="cam" aria-hidden="true"></span><span class="lbl">Zrzut ekranu</span><span class="url">https://github.com/codespaces</span></div><figcaption>Rys. 7.2 – Lista Codespaces i ustawienia</figcaption><div class="sb">
+<p class="shot-pic"><img src="img/7-2.jpg" alt="Zrzut ekranu GitHub – rysunek 7.2 z numerowanymi adnotacjami"><span class="shot-note">Źródło: zrzut ekranu serwisu GitHub (GitHub, Inc., github.com), wykonany 7 grudnia 2026 w celu objaśnienia interfejsu. Ustawienia Codespaces konta (Settings → Codespaces), przewinięte do limitów.</span></p>
+<p><strong>Co uchwycić:</strong> (a) <code>https://github.com/codespaces</code> z co najmniej jednym codespace'em i rozwiniętym menu „…”; (b) <code>https://github.com/settings/codespaces</code> – sekcje limitu bezczynności i przechowywania.</p>
+<p><strong>Mapa układu (a):</strong></p>
+<ul>
+<li><em>Lewa kolumna</em> → <em>All, Templates</em>, lista repozytoriów z codespace'ami.</li>
+<li><em>Prawa część</em> → lista codespace'ów: nazwa, repozytorium, gałąź, typ maszyny (np. <em>2-core</em>), zajęte miejsce, stan (<em>Active/Stopped</em>), menu <strong>…</strong> z opcjami m.in. <em>Stop codespace, Change machine type, Keep codespace</em> (wyłącza automatyczne usuwanie; po użyciu zmienia się w <em>Auto-delete codespace</em>), <em>Delete</em>.</li>
+<li><em>Góra, prawa strona</em> → zielony przycisk <strong>New codespace</strong>.</li>
+</ul>
+<p><strong>Mapa układu (b):</strong> sekcje <strong>Default idle timeout</strong> (pole minut, 5–240), <strong>Default retention period</strong> (pole dni, 0–30), <strong>Region</strong>, <strong>Editor preference</strong>.</p>
+<p><strong>Adnotacje na zrzucie:</strong></p>
+<ul><li><b class="pin">1</b> Default idle timeout – minuty bezczynności (5–240), po których codespace się zatrzymuje</li><li><b class="pin">2</b> Default retention period – dni (0–30), po których zatrzymany codespace jest usuwany</li></ul>
+</div></figure><h2 id="s33">7.5. Magazyn: Packages, LFS i rozmiar repozytorium</h2>
+<ul>
+<li><strong>Packages:</strong> ustaw automatyczne czyszczenie starych wersji obrazów Docker i pakietów (np. akcja usuwająca wersje bez tagów); publiczne pakiety są darmowe.</li>
+<li><strong>Git LFS</strong> stosuj tylko do naprawdę dużych plików binarnych (grafika źródłowa, modele, nagrania). Pamiętaj, że każde pobranie (także w CI) zużywa transfer – w workflow nie pobieraj plików LFS, jeśli nie są potrzebne (<code>lfs: false</code> w <code>actions/checkout</code>, domyślnie).</li>
+<li><strong>Nie trzymaj w repo</strong> zbudowanych plików, zbiorów danych ani archiwów – publikuj je jako załączniki do <strong>Releases</strong> lub w zewnętrznym magazynie.</li>
+<li><strong>Klonuj płytko w CI</strong>: <code>actions/checkout</code> domyślnie pobiera tylko ostatni commit (<code>fetch-depth: 1</code>) – nie zmieniaj tego bez potrzeby.</li>
+<li>GitHub zaleca, by repozytorium miało najlepiej poniżej 1 GB (zdecydowanie poniżej 5 GB); pliki powyżej 50 MiB generują ostrzeżenie, powyżej 100 MiB są blokowane, a przez przeglądarkę wgrasz plik do 25 MiB.</li>
+</ul>
+<h2 id="s34">7.6. Copilot – rozsądne korzystanie z limitu</h2>
+<ul>
+<li><strong>Copilot Free</strong> daje miesięcznie do 2000 podpowiedzi kodu oraz niewielki przydział <strong>kredytów AI</strong> (<em>GitHub AI Credits</em>) z automatycznym wyborem modelu; płatne plany mają większe przydziały kredytów.</li>
+<li>W planach płatnych do prostych pytań wybieraj tańsze modele – droższe modele zużywają więcej kredytów AI.</li>
+<li>Precyzyjne pytania z kontekstem (zaznaczony fragment kodu, konkretny plik) to mniej rund doprecyzowań.</li>
+<li>Sesje <strong>agenta Copilot</strong> (<em>coding agent</em>) zużywają zarówno przydział Copilota, jak i <strong>minuty Actions</strong> – zlecaj mu dobrze opisane, ograniczone zadania.</li>
+<li>Zużycie sprawdzisz w ustawieniach Copilota lub w <em>Billing and licensing → Usage</em>. Niewykorzystany przydział nie przechodzi na kolejny miesiąc.</li>
+<li>Zweryfikowani studenci otrzymują bezpłatnie plan <strong>Copilot Student</strong> (przez GitHub Education); nauczyciele i opiekunowie popularnych projektów open source mogą kwalifikować się do bezpłatnego Copilot Pro.</li>
+</ul>
+<h2 id="s35">7.7. Praktyki dla planów płatnych (Team, Enterprise)</h2>
+<div class="tw"><table>
+<thead>
+<tr>
+<th>Obszar</th>
+<th>Praktyka</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Licencje</strong></td>
+<td>Regularnie przeglądaj członków organizacji i miejsca Copilota – usuwaj nieaktywne konta, bo każde miejsce kosztuje co miesiąc</td>
+</tr>
+<tr>
+<td><strong>Budżety</strong></td>
+<td>Ustaw budżety per produkt, organizację lub <strong>centrum kosztów</strong> (<em>cost center</em>) z alertami; włącz blokadę dla produktów, których nie planujesz używać</td>
+</tr>
+<tr>
+<td><strong>Runnery</strong></td>
+<td>Dostęp do drogich (<em>larger</em>) runnerów ogranicz przez <strong>Runner groups</strong> (<em>Settings → Actions → Runner groups → Repository access: Selected repositories</em>) – domyślnie grupy są dostępne dla wszystkich repo; macOS tylko tam, gdzie konieczny</td>
+</tr>
+<tr>
+<td><strong>Codespaces</strong></td>
+<td>Włączaj płatność organizacji tylko dla wybranych repozytoriów lub osób; w <em>Settings → Codespaces → Policies → Add constraint</em> ustaw m.in. <strong>Machine types</strong>, <strong>Restrict timeout periods</strong>, <strong>Restrict the retention period</strong>, <strong>Maximum codespaces per user</strong></td>
+</tr>
+<tr>
+<td><strong>Reużywalne workflowy</strong></td>
+<td>Wspólne, zoptymalizowane szablony (<em>reusable workflows</em>) z cache, <code>concurrency</code> i <code>timeout-minutes</code> dla całej organizacji</td>
+</tr>
+<tr>
+<td><strong>Retencja</strong></td>
+<td>Ustaw na poziomie organizacji krótszy domyślny czas przechowywania artefaktów i logów</td>
+</tr>
+<tr>
+<td><strong>Raporty</strong></td>
+<td>Co miesiąc pobieraj raport zużycia (<strong>Get usage report</strong> – link w e-mailu ważny 24 h) i omawiaj największe pozycje z zespołami</td>
+</tr>
+<tr>
+<td><strong>Self-hosted / ARC</strong></td>
+<td>Przy bardzo dużym zużyciu rozważ własne runnery skalowane automatycznie (Actions Runner Controller) – policz koszt infrastruktury i utrzymania</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tip">
+<p><strong>Wskazówka – szybki audyt w 15 minut:</strong> (1) <em>Usage</em> pogrupowane po repozytoriach → znajdź 3 najdroższe; (2) w każdym sprawdź, czy workflow ma <code>concurrency</code>, <code>timeout-minutes</code>, cache i filtry <code>paths</code>; (3) sprawdź, czy nie działa na macOS/Windows bez potrzeby; (4) skróć retencję artefaktów; (5) usuń nieużywane codespace'y i stare wersje pakietów.</p>
+</div>
+<div class="sources">
+<p><strong>Źródła do rozdziału 7</strong></p>
+<ul>
+<li>GitHub Docs – <em>GitHub's plans</em>: <a href="https://docs.github.com/en/get-started/learning-about-github/githubs-plans">https://docs.github.com/en/get-started/learning-about-github/githubs-plans</a></li>
+<li>GitHub Docs – <em>GitHub Actions billing</em>: <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">https://docs.github.com/en/billing/concepts/product-billing/github-actions</a></li>
+<li>GitHub Docs – <em>GitHub Codespaces billing</em>: <a href="https://docs.github.com/en/billing/concepts/product-billing/github-codespaces">https://docs.github.com/en/billing/concepts/product-billing/github-codespaces</a></li>
+<li>GitHub Docs – <em>Getting the most out of your included usage</em> (Codespaces): <a href="https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage">https://docs.github.com/en/codespaces/troubleshooting/troubleshooting-included-usage</a></li>
+<li>GitHub Docs – <em>Git LFS billing</em>: <a href="https://docs.github.com/en/billing/concepts/product-billing/git-lfs">https://docs.github.com/en/billing/concepts/product-billing/git-lfs</a></li>
+<li>GitHub Docs – <em>Plans for GitHub Copilot</em>: <a href="https://docs.github.com/en/copilot/get-started/plans">https://docs.github.com/en/copilot/get-started/plans</a></li>
+<li>GitHub Docs – <em>Setting up budgets to control spending on metered products</em>: <a href="https://docs.github.com/en/billing/how-tos/set-up-budgets">https://docs.github.com/en/billing/how-tos/set-up-budgets</a></li>
+<li>GitHub Docs – <em>Managing GitHub Actions settings for a repository</em> (retencja): <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository">https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository</a></li>
+<li>GitHub Docs – <em>Restricting access to machine types</em> (polityki Codespaces): <a href="https://docs.github.com/en/codespaces/managing-codespaces-for-your-organization/restricting-access-to-machine-types">https://docs.github.com/en/codespaces/managing-codespaces-for-your-organization/restricting-access-to-machine-types</a></li>
+<li>GitHub Docs – <em>Dependency caching reference</em>: <a href="https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching">https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching</a></li>
+<li>GitHub Docs – <em>Control the concurrency of workflows and jobs</em>: <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency</a></li>
+<li>GitHub Docs – <em>About large files on GitHub</em>: <a href="https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github">https://docs.github.com/en/repositories/working-with-files/managing-large-files/about-large-files-on-github</a></li>
+<li>GitHub Changelog – <em>Update to GitHub Actions pricing</em> (ceny 2026, odłożona opłata za self-hosted): <a href="https://github.blog/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/">https://github.blog/changelog/2025-12-16-coming-soon-simpler-pricing-and-a-better-experience-for-github-actions/</a></li>
+<li>GitHub – cennik planów: <a href="https://github.com/pricing">https://github.com/pricing</a></li>
+<li>Pro Git (PL) – 6.5 GitHub: skrypty i API (tekst po angielsku): <a href="https://git-scm.com/book/pl/v2/GitHub-Scripting-GitHub">https://git-scm.com/book/pl/v2/GitHub-Scripting-GitHub</a></li>
+<li>Microsoft Learn (PL) – <em>Wprowadzenie do produktów usługi GitHub</em> (plany i rozliczenia): <a href="https://learn.microsoft.com/pl-pl/training/modules/github-introduction-products/">https://learn.microsoft.com/pl-pl/training/modules/github-introduction-products/</a></li>
+<li>Microsoft Learn (PL) – <em>Kod z usługą GitHub Codespaces</em>: <a href="https://learn.microsoft.com/pl-pl/training/modules/code-with-github-codespaces/">https://learn.microsoft.com/pl-pl/training/modules/code-with-github-codespaces/</a></li>
+</ul>
+</div>
+</section>
+  </article>
+</div>
+
+<style>
+.foot{border-top:1px solid var(--ln);background:var(--bg2);padding:28px max(3vw,16px) 36px;font-size:14px;color:var(--mut)}
+.foot .in{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px}
+.foot p{margin:0 0 8px;max-width:80ch}
+.foot b{color:var(--ink)}
+@media(max-width:760px){.foot .in{grid-template-columns:1fr}}
+</style>
+<footer class="foot"><div class="in">
+  <div>
+    <p><a href="Poradnik_GitHub.pdf" download>Pobierz poradnik w PDF</a> · <a href="https://github.com/jakubandroid31-create/poradnik-github">Repozytorium projektu</a> · Licencja treści: <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.pl">CC BY-NC 4.0</a> (z wyłączeniem zrzutów ekranu i znaków towarowych GitHub, Inc.).</p><p>Tę stronę ostatnio zaktualizowano 7 grudnia 2026 r. Pomysłodawca i współautor: <b>Jakub B.</b></p>
+    <p>Kompendium jest niezależnym poradnikiem edukacyjnym. Nie jest publikacją GitHub, Inc. ani przez nią nie jest wspierane czy zatwierdzone. GitHub, logo GitHub i Octocat są znakami towarowymi GitHub, Inc. Zrzuty ekranu serwisu github.com zamieszczono w celu objaśnienia interfejsu (prawo cytatu, art. 29 ustawy o prawie autorskim i prawach pokrewnych), z podaniem źródła; dane osobowe oraz nazwy kont i repozytoriów zamazano.</p><p> Nazwy przycisków i limity planów odpowiadają stanowi z grudnia 2026 r.; GitHub regularnie zmienia interfejs i cennik, więc przed decyzjami sprawdź <a href="https://docs.github.com">GitHub Docs</a>.</p>
+  </div>
+  <div>
+    <p><b>Źródła główne</b></p>
+    <p><a href="https://docs.github.com">GitHub Docs</a> · <a href="https://git-scm.com/book/pl/v2">Pro Git (PL)</a> · <a href="https://learn.microsoft.com/pl-pl/training/paths/github-foundations/">Microsoft Learn</a> · <a href="https://justjoin.it/blog/git-i-github-kompletny-przewodnik-dla-poczatkujacych">Just Join IT</a></p>
+  </div>
+</div></footer>
+
+<script>
+{
+const COL=['#3fb950', '#4493f8', '#ab7df8', '#f0883e', '#f85149', '#d29922', '#39c5cf'], SH=['Git a GitHub', 'Konto i interfejs', 'Repozytorium', 'Gałęzie i PR', 'Dobre praktyki', 'Słowniczek', 'Zasoby i koszty'], BR=['init', 'feature/konto', 'feature/repo', 'feature/pull-request', 'fix/dobre-praktyki', 'docs/slowniczek', 'chore/koszty'];
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('gsvg'), box=document.getElementById('graph');
+let active='r1';
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draw=()=>{
+  const W=box.clientWidth,H=box.clientHeight,L=40,R=40,y=H*0.56,step=(W-L-R)/7;
+  let s=`<path d="M${L-30} ${y}H${W}" stroke="${COL[0]}" stroke-width="3"/>`;
+  const xs=[...Array(7)].map((_,i)=>L+step*(i+0.5));
+  xs.forEach((x,i)=>{
+    if(i===0)return;
+    const up=i%2===1, by=up?y-82:y+70, x0=xs[i-1]+step*0.18, x1=x-step*0.12;
+    s+=`<path d="M${x0} ${y}C${x0} ${by},${x0+18} ${by},${x0+34} ${by}H${x1-34}C${x1-18} ${by},${x1} ${by},${x1} ${y}" fill="none" stroke="${COL[i]}" stroke-width="3"/>`;
+    s+=`<circle cx="${x0+48}" cy="${by}" r="6" fill="${COL[i]}" stroke="#0d1117" stroke-width="3"/><circle cx="${x1-48}" cy="${by}" r="6" fill="${COL[i]}" stroke="#0d1117" stroke-width="3"/>`;
+    s+=`<text x="${(x0+x1)/2}" y="${up?by-14:by+24}" text-anchor="middle" font-size="12" fill="${COL[i]}" font-family="JetBrains Mono,monospace">${esc(BR[i])}</text>`;
+  });
+  xs.forEach((x,i)=>{
+    const a=active==='r'+(i+1);
+    s+=`<g class="n${a?' act':''}" data-i="${i+1}" tabindex="0" role="link" aria-label="Rozdział ${i+1}: ${esc(SH[i])}">
+      <circle cx="${x}" cy="${y}" r="22" fill="transparent"/>
+      <circle class="o" cx="${x}" cy="${y}" r="${a?12:10}" fill="${COL[i]}" stroke="#0d1117" stroke-width="4"/>
+      <text x="${x}" y="${y+(i%2===1?34:-24)}" text-anchor="middle" font-size="14" font-weight="600" fill="#e6edf3" paint-order="stroke" stroke="#0d1117" stroke-width="5">${i+1}. ${esc(SH[i])}</text></g>`;
+  });
+  svg.innerHTML=s;
+};
+const ro=new ResizeObserver(draw);ro.observe(box);
+const go=i=>{const el=document.getElementById('r'+i);if(el)el.scrollIntoView();history.replaceState(null,'','#r'+i)};
+svg.addEventListener('click',e=>{const g=e.target.closest('.n');if(g)go(g.dataset.i)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.n');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(g.dataset.i)}});
+
+const navLinks=[...document.querySelectorAll('#nav a')];
+const setActive=(cid,sid)=>{
+  if(cid!==active){active=cid;draw()}
+  document.querySelectorAll('#nav .ch').forEach(li=>li.classList.toggle('on',li.firstElementChild.dataset.id===cid));
+  navLinks.forEach(a=>a.classList.toggle('on',a.dataset.id===sid));
+};
+const heads=[...document.querySelectorAll('.chapter h2')];
+const spy=()=>{
+  let cur=null;for(const h of heads){if(h.getBoundingClientRect().top<140)cur=h;else break}
+  const sec=(cur||heads[0]).closest('.chapter');
+  setActive(sec.id,cur?cur.id:'');
+};
+let tk=0;addEventListener('scroll',()=>{if(!tk){tk=requestAnimationFrame(()=>{spy();tk=0})}},{passive:true});
+spy();
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.cp');if(!b)return;
+  const t=b.parentElement.querySelector('code').innerText;
+  navigator.clipboard.writeText(t).then(()=>{b.textContent='Skopiowano';setTimeout(()=>b.textContent='Kopiuj',1600)}).catch(()=>{b.textContent='Zaznacz i skopiuj ręcznie';setTimeout(()=>b.textContent='Kopiuj',2200)});
+});
+
+const idx=heads.map(h=>{let t='',n=h.nextElementSibling;while(n&&n.tagName!=='H2'&&!n.classList.contains('chapter')){if(!n.classList.contains('sources'))t+=' '+n.textContent;n=n.nextElementSibling}return{id:h.id,title:h.textContent,ch:h.closest('.chapter').querySelector('h1').textContent,text:t.replace(/\s+/g,' ')}});
+const q=document.getElementById('q'),res=document.getElementById('res');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
+const hl=(s,w)=>{const i=norm(s).indexOf(w);return i<0?esc(s):esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+w.length))+'</mark>'+esc(s.slice(i+w.length))};
+const search=()=>{
+  const w=norm(q.value.trim());
+  if(w.length<2){res.classList.remove('on');res.innerHTML='';return}
+  const hits=idx.map(o=>{const nt=norm(o.title),nx=norm(o.text);const sc=(nt.includes(w)?10:0)+(nx.split(w).length-1);return{o,sc,pos:nx.indexOf(w)}}).filter(h=>h.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,8);
+  res.innerHTML=hits.length?hits.map(({o,pos})=>{const sn=pos<0?o.text.slice(0,120):o.text.slice(Math.max(0,pos-50),pos+90);return`<a href="#${o.id}"><b>${hl(o.title,w)}</b><span>${esc(o.ch)} · …${hl(sn,w)}…</span></a>`}).join(''):'<div class="none">Brak wyników. Spróbuj innego słowa, np. „gałąź” lub „commit”.</div>';
+  res.classList.add('on');
+};
+q.addEventListener('input',search);
+q.addEventListener('keydown',e=>{if(e.key==='Escape'){q.value='';search();q.blur()}if(e.key==='ArrowDown'){const a=res.querySelector('a');if(a){e.preventDefault();a.focus()}}});
+res.addEventListener('click',e=>{if(e.target.closest('a')){res.classList.remove('on')}});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();q.focus()}});
+
+const gq=document.getElementById('gq');
+if(gq){const rows=[...gq.parentElement.querySelectorAll('tbody tr')];gq.addEventListener('input',()=>{const w=norm(gq.value.trim());rows.forEach(r=>r.style.display=!w||norm(r.textContent).includes(w)?'':'none')})}
+}
+</script>
+</body>
+</html>
